@@ -1,44 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Academy</title>
-
-<!-- Try multiple sources for the 3D engine -->
-<script>
-window.threeReady = new Promise(resolve => {
-  const sources = [
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js",
-    "https://unpkg.com/three@0.160.0/build/three.min.js"
-  ];
-
-  let index = 0;
-
-  function tryNext() {
-    if (window.THREE) {
-      resolve(true);
-      return;
-    }
-
-    if (index >= sources.length) {
-      resolve(false);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = sources[index++];
-    script.onload = () => resolve(!!window.THREE);
-    script.onerror = tryNext;
-    document.head.appendChild(script);
-  }
-
-  tryNext();
-});
-</script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101321;color:#f4f5ff;font-family:Arial,sans-serif}
@@ -49,7 +14,7 @@ main{max-width:1200px;margin:auto;padding:28px 20px}
 #search{background:#1c2238;color:white!important;-webkit-text-fill-color:white!important;caret-color:white;width:100%;padding:16px;border:1px solid #424b70;border-radius:12px;font-size:16px;margin-bottom:22px}
 #search::placeholder{color:#aeb5d0}
 button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;background:#7185ff;color:white;margin:3px}
-button:hover{filter:brightness(1.2)}
+button:hover{filter:brightness(1.15)}
 .secondary,.back{background:#414b70}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .card,.panel{background:#1c2238;border:1px solid #303957;border-radius:15px;padding:20px}
@@ -65,76 +30,66 @@ button:hover{filter:brightness(1.2)}
 footer{text-align:center;padding:28px;color:#777f9e}
 .floating-back{position:fixed;z-index:20;top:12px;right:12px;box-shadow:0 5px 20px #0008;background:#6d7fff}
 .game-wrap{background:#080c17;border:1px solid #35405f;border-radius:14px;padding:12px;margin-top:14px;overflow:hidden}
-.game-wrap canvas{display:block;width:100%;height:auto;max-height:650px;border-radius:10px;touch-action:none}
+.game-wrap canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:none}
 .hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#dbe2ff;margin:8px 0}
 .pill{background:#252d49;padding:8px 12px;border-radius:99px}
-.control-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-.control-row button{min-width:55px}
 .game-title{color:#a9b5ff}
-@media(max-width:600px){
- header{padding:22px}
- main{padding:20px 13px}
- .big{font-size:22px}
- .floating-back{font-size:12px}
-}
+.game-instructions{margin-top:10px}
+.game-wrap canvas:focus{outline:2px solid #8293ff}
+@media(max-width:600px){header{padding:22px}main{padding:20px 13px}.big{font-size:22px}.floating-back{font-size:12px}}
 </style>
 </head>
-
 <body>
-<header>
-  <h1>🧠 Brain Academy</h1>
-  <p>Learn. Practice. Improve.</p>
-</header>
-
+<header><h1>🧠 Brain Academy</h1><p>Learn. Practice. Improve.</p></header>
 <button id="floatingBack" class="floating-back hidden" onclick="goHome()">← Back to Brain Academy</button>
 
 <main>
 <input id="search" placeholder="Search grades and topics..." autocomplete="off">
 
 <section id="home">
-  <h2>Choose your grade</h2>
-  <p class="small">Select a grade to explore its math topics.</p>
-  <div class="grid" id="grades"></div>
-
-  <div class="panel">
-    <h2>🎮 Games & Brain Breaks</h2>
-    <p>Take a break and challenge your brain.</p>
-    <button onclick="openBrainBreakGames()">Play Games</button>
-  </div>
+<h2>Choose your grade</h2>
+<p class="small">Select a grade to explore its math topics.</p>
+<div class="grid" id="grades"></div>
+<div class="panel">
+<h2>🎮 Games & Brain Breaks</h2>
+<p>Take a break and challenge your brain.</p>
+<button onclick="openMathGames()">Play Games</button>
+</div>
 </section>
 
 <section id="topicsPage" class="hidden">
-  <button class="back" onclick="goHome()">← Back to grades</button>
-  <h2 id="gradeTitle"></h2>
-  <div class="grid" id="topics"></div>
+<button class="back" onclick="goHome()">← Back to grades</button>
+<h2 id="gradeTitle"></h2>
+<div class="grid" id="topics"></div>
 </section>
 
 <section id="practicePage" class="hidden">
-  <button class="back" onclick="openTopics()">← Back to topics</button>
-  <h2 id="topicTitle"></h2>
-  <div class="panel">
-    <p>Your score: <span id="score">0</span></p>
-    <div class="big" id="question"></div>
-    <input class="answer" id="answer" placeholder="Type your answer">
-    <br><br>
-    <button onclick="checkAnswer()">Check answer</button>
-    <button class="secondary" onclick="newQuestion()">New question</button>
-    <div class="feedback" id="feedback"></div>
-  </div>
+<button class="back" onclick="openTopics()">← Back to topics</button>
+<h2 id="topicTitle"></h2>
+<div class="panel">
+<p>Your score: <span id="score">0</span></p>
+<div class="big" id="question"></div>
+<input class="answer" id="answer" placeholder="Type your answer">
+<br><br>
+<button onclick="checkAnswer()">Check answer</button>
+<button class="secondary" onclick="newQuestion()">New question</button>
+<div class="feedback" id="feedback"></div>
+</div>
 </section>
 
 <section id="gamesPage" class="hidden">
-  <button class="back" onclick="goHome()">← Back home</button>
-  <h2 id="gamesHeading">🎮 Games</h2>
-  <p class="small" id="gamesDescription"></p>
-  <div class="grid" id="gameCards"></div>
-  <div id="activeGame" class="panel hidden"></div>
+<button class="back" onclick="goHome()">← Back home</button>
+<h2 id="gamesHeading">🎮 Games & Brain Breaks</h2>
+<p class="small" id="gamesDescription">Choose a brain-training game.</p>
+<div class="grid" id="gameCards"></div>
+<div id="activeGame" class="panel hidden"></div>
 </section>
 </main>
-
 <footer>Brain Academy · Keep your brain growing.</footer>
 
 <script>
+/* -------------------- CURRICULUM -------------------- */
+
 const curriculum={
 3:[["Multiplication","arithmetic"],["Division","arithmetic"],["Fractions","fractions"],["Area and Perimeter","geometry"],["Rounding","rounding"],["Time and Measurement","measurement"]],
 4:[["Multi-digit Multiplication","arithmetic"],["Long Division","arithmetic"],["Equivalent Fractions","fractions"],["Decimals","decimals"],["Angles","geometry"],["Factors and Multiples","arithmetic"]],
@@ -148,1199 +103,998 @@ const curriculum={
 12:[["Precalculus","functions"],["Calculus: Limits","calculus"],["Derivatives","calculus"],["Integrals","calculus"],["Advanced Trigonometry","trig"],["Statistics","statistics"]]
 };
 
-let currentGrade=3,currentType="arithmetic",score=0,correctAnswer=0,activeCleanup=null;
+let currentGrade=3,currentType="arithmetic",score=0,correctAnswer=0;
+let activeCleanup=null;
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const choose=a=>a[rand(0,a.length-1)];
 
 function show(id){
-  ["home","topicsPage","practicePage","gamesPage"].forEach(x=>
-    document.getElementById(x).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
+["home","topicsPage","practicePage","gamesPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
 }
-
 function goHome(){
-  stopActiveGame();
-  document.getElementById("floatingBack").classList.add("hidden");
-  show("home");
+stopActiveGame();
+document.getElementById("floatingBack").classList.add("hidden");
+show("home");
 }
-
 function openTopics(){
-  show("topicsPage");
-  document.getElementById("gradeTitle").textContent="Grade "+currentGrade+" Topics";
+show("topicsPage");
+document.getElementById("gradeTitle").textContent="Grade "+currentGrade+" Topics";
 }
-
 function buildGrades(){
-  const el=document.getElementById("grades");
-  el.innerHTML="";
-  for(let g=3;g<=12;g++){
-    const d=document.createElement("div");
-    d.className="card";
-    d.innerHTML=`<h3>Grade ${g}</h3><p>Explore Grade ${g} math topics.</p>`;
-    d.onclick=()=>selectGrade(g);
-    el.appendChild(d);
-  }
-}
-
+const el=document.getElementById("grades");
+el.innerHTML="";
+for(let g=3;g<=12;g++){
+const d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<h3>Grade ${g}</h3><p>Explore Grade ${g} math topics.</p>`;
+d.onclick=()=>selectGrade(g);
+el.appendChild(d);
+}}
 function selectGrade(g){
-  currentGrade=g;
-  openTopics();
-  const el=document.getElementById("topics");
-  el.innerHTML="";
-  curriculum[g].forEach(([name,type])=>{
-    const d=document.createElement("div");
-    d.className="card topic";
-    d.innerHTML=`<h3>${name}</h3><p>Practice ${name.toLowerCase()}.</p>`;
-    d.onclick=()=>selectTopic(name,type);
-    el.appendChild(d);
-  });
+currentGrade=g;
+openTopics();
+const el=document.getElementById("topics");
+el.innerHTML="";
+curriculum[g].forEach(([name,type])=>{
+const d=document.createElement("div");
+d.className="card topic";
+d.innerHTML=`<h3>${name}</h3><p>Practice ${name.toLowerCase()}.</p>`;
+d.onclick=()=>selectTopic(name,type);
+el.appendChild(d);
+});
 }
-
 function selectTopic(name,type){
-  currentType=type;
-  score=0;
-  document.getElementById("topicTitle").textContent=name;
-  document.getElementById("score").textContent=score;
-  show("practicePage");
-  newQuestion();
+currentType=type;score=0;
+document.getElementById("topicTitle").textContent=name;
+document.getElementById("score").textContent=score;
+show("practicePage");
+newQuestion();
 }
-
 function makeQuestion(type){
-  let a=rand(2,15),b=rand(2,12),c=rand(2,10);
-  switch(type){
-    case"arithmetic":return choose([[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a],[`${a*3} + ${b*4} = ?`,a*3+b*4]]);
-    case"fractions":return choose([[`What is ${a}/10 + ${b}/10? (answer in tenths)`,a+b],[`What is ${a}/10 × 2? (answer in tenths)`,a*2],[`What is 1/${b} + 1/${b}? Give the numerator over ${b}.`,2]]);
-    case"decimals":return [`${a/10} + ${b/10} = ?`,(a+b)/10];
-    case"ratios":return [`A recipe uses ${a} cups of flour for every ${b} cups of water. How many cups of flour for ${b*2} cups of water?`,a*2];
-    case"percent":return [`What is 10% of ${a*10}?`,a];
-    case"integers":return [`${a} - ${b*2} = ?`,a-b*2];
-    case"expressions":return [`If x = ${a}, what is 2x + ${b}?`,2*a+b];
-    case"equations":return [`Solve: x + ${a} = ${a+b}. What is x?`,b];
-    case"geometry":return choose([[`A rectangle is ${a} units long and ${b} units wide. What is its area?`,a*b],[`A square has sides of ${a}. What is its perimeter?`,a*4]]);
-    case"rounding":return [`Round ${a*100+b*7} to the nearest hundred.`,Math.round((a*100+b*7)/100)*100];
-    case"measurement":return [`How many inches are in ${a} feet?`,a*12];
-    case"coordinates":return [`What is the x-coordinate of (${a}, ${b})?`,a];
-    case"statistics":return [`What is the mean of ${a}, ${b}, and ${c}?`,(a+b+c)/3];
-    case"probability":return [`A bag has ${a} red balls and ${b} blue balls. How many balls total?`,a+b];
-    case"exponents":return [`What is ${a%5+2} squared?`,(a%5+2)**2];
-    case"functions":return [`If f(x) = 2x + ${b}, what is f(${a})?`,2*a+b];
-    case"systems":return [`If x + y = ${a+b} and x = ${a}, what is y?`,b];
-    case"quadratics":return [`Solve x² = ${a*a}. Give the positive solution.`,a];
-    case"trig":return [`In a right triangle, opposite = ${a} and hypotenuse = ${a*2}. What is sin(angle)?`,0.5];
-    case"logs":return [`What is log₁₀(100)?`,2];
-    case"sequences":return [`What comes next: ${a}, ${a+3}, ${a+6}, ${a+9}, ___?`,a+12];
-    case"calculus":return [`If f(x) = x², what is its derivative at x = ${a}?`,2*a];
-    default:return [`${a} + ${b} = ?`,a+b];
-  }
-}
-
+let a=rand(2,15),b=rand(2,12),c=rand(2,10);
+switch(type){
+case"arithmetic":return choose([[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a],[`${a*3} + ${b*4} = ?`,a*3+b*4]]);
+case"fractions":return choose([[`What is ${a}/10 + ${b}/10? (answer in tenths)`,a+b],[`What is ${a}/10 × 2? (answer in tenths)`,a*2],[`What is 1/${b} + 1/${b}? Give the numerator over ${b}.`,2]]);
+case"decimals":return [`${a/10} + ${b/10} = ?`,(a+b)/10];
+case"ratios":return [`A recipe uses ${a} cups of flour for every ${b} cups of water. How many cups of flour for ${b*2} cups of water?`,a*2];
+case"percent":return [`What is 10% of ${a*10}?`,a];
+case"integers":return [`${a} - ${b*2} = ?`,a-b*2];
+case"expressions":return [`If x = ${a}, what is 2x + ${b}?`,2*a+b];
+case"equations":return [`Solve: x + ${a} = ${a+b}. What is x?`,b];
+case"geometry":return choose([[`A rectangle is ${a} units long and ${b} units wide. What is its area?`,a*b],[`A square has sides of ${a}. What is its perimeter?`,a*4]]);
+case"rounding":return [`Round ${a*100+b*7} to the nearest hundred.`,Math.round((a*100+b*7)/100)*100];
+case"measurement":return [`How many inches are in ${a} feet?`,a*12];
+case"coordinates":return [`What is the x-coordinate of (${a}, ${b})?`,a];
+case"statistics":return [`What is the mean of ${a}, ${b}, and ${c}?`,(a+b+c)/3];
+case"probability":return [`A bag has ${a} red balls and ${b} blue balls. How many balls total?`,a+b];
+case"exponents":return [`What is ${a%5+2} squared?`,(a%5+2)**2];
+case"functions":return [`If f(x) = 2x + ${b}, what is f(${a})?`,2*a+b];
+case"systems":return [`If x + y = ${a+b} and x = ${a}, what is y?`,b];
+case"quadratics":return [`Solve x² = ${a*a}. Give the positive solution.`,a];
+case"trig":return [`In a right triangle, opposite = ${a} and hypotenuse = ${a*2}. What is sin(angle)?`,0.5];
+case"logs":return [`What is log₁₀(100)?`,2];
+case"sequences":return [`What comes next: ${a}, ${a+3}, ${a+6}, ${a+9}, ___?`,a+12];
+case"calculus":return [`If f(x) = x², what is its derivative at x = ${a}?`,2*a];
+default:return [`${a} + ${b} = ?`,a+b];
+}}
 function newQuestion(){
-  const q=makeQuestion(currentType);
-  document.getElementById("question").textContent=q[0];
-  correctAnswer=q[1];
-  document.getElementById("answer").value="";
-  document.getElementById("feedback").textContent="";
+const q=makeQuestion(currentType);
+document.getElementById("question").textContent=q[0];
+correctAnswer=q[1];
+document.getElementById("answer").value="";
+document.getElementById("feedback").textContent="";
 }
-
 function checkAnswer(){
-  const v=document.getElementById("answer").value.trim();
-  if(!v){
-    document.getElementById("feedback").textContent="Enter an answer first.";
-    return;
-  }
-  if(Math.abs(Number(v)-Number(correctAnswer))<.0001){
-    score++;
-    document.getElementById("feedback").textContent="✅ Correct! Great job.";
-  }else{
-    document.getElementById("feedback").textContent="❌ Not quite. Try another question!";
-  }
-  document.getElementById("score").textContent=score;
+const v=document.getElementById("answer").value.trim();
+if(!v){document.getElementById("feedback").textContent="Enter an answer first.";return;}
+if(Math.abs(Number(v)-Number(correctAnswer))<.0001){
+score++;
+document.getElementById("feedback").textContent="✅ Correct! Great job.";
+}else{
+document.getElementById("feedback").textContent="❌ Not quite. Try another question!";
+}
+document.getElementById("score").textContent=score;
 }
 
-/* GAME LIST */
-const gameList=[
-  ["sprint","⚡ Number Sprint","3D math challenge"],
-  ["challenge","🧩 Number Challenge","3D brain challenge"],
-  ["platform","🏃 Platformer Parkour","Jump across floating 3D platforms"],
-  ["city","🌆 City Driver","Drive through a 3D city"],
-  ["arcane","✨ Arcane Arena","Use magic against fantasy shadow creatures"],
-  ["memory","🧠 Color Memory","Remember the 3D color sequence"],
-  ["stars","⭐ Star Catcher","Catch stars in a 3D world"],
-  ["soccer","⚽ Soccer Shootout","Take shots in a 3D stadium"],
-  ["hockey","🏒 Hockey Slapshot","Play in a 3D hockey arena"],
-  ["skrillion","💎 Skrillion","Seven daily questions"],
-  ["bfcm","🛹 BFCM Skatepark","Explore a 3D skatepark"]
+/* -------------------- GAME MENUS -------------------- */
+
+const publicGames=[
+["sprint","⚡ Number Sprint","Fast math questions"],
+["challenge","🧩 Number Challenge","A brain-training challenge"]
+];
+const secretGames=[
+["platform","🏃 Platformer Parkour","Jump across floating platforms"],
+["city","🌆 City Driver","Explore a detailed nighttime city"],
+["arcane","✨ Arcane Arena","Fantasy magic against shadow creatures"],
+["memory","🧠 Color Memory","Remember the color sequence"],
+["stars","⭐ Star Catcher","Catch falling stars"],
+["soccer","⚽ Soccer Shootout","Take shots in a stadium"],
+["hockey","🏒 Hockey Slapshot","Shoot the puck in the rink"],
+["skrillion","💎 Skrillion","Seven daily questions"],
+["bfcm","🛹 BFCM Skatepark","Explore a 3D skatepark"]
 ];
 
-/* The regular button shows only these two games. */
-function openBrainBreakGames(){
-  showGamePage(
-    ["sprint","challenge"],
-    "🎮 Games & Brain Breaks",
-    "Choose a brain game to play."
-  );
+function renderGameCards(list){
+const el=document.getElementById("gameCards");
+el.innerHTML="";
+list.forEach(([id,title,desc])=>{
+const d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<h3>${title}</h3><p>${desc}</p><button>Play</button>`;
+d.querySelector("button").onclick=()=>launchGame(id);
+el.appendChild(d);
+});
 }
-
-/* SECRET99 opens the complete games collection. */
-function openGames(){
-  showGamePage(
-    gameList.map(g=>g[0]),
-    "🔓 Secret Games Zone",
-    "All games unlocked."
-  );
+function openMathGames(){
+stopActiveGame();
+document.getElementById("floatingBack").classList.remove("hidden");
+document.getElementById("gamesHeading").textContent="🎮 Games & Brain Breaks";
+document.getElementById("gamesDescription").textContent="Choose a brain-training game.";
+show("gamesPage");
+renderGameCards(publicGames);
 }
-
-function showGamePage(ids,heading,description){
-  stopActiveGame();
-  document.getElementById("floatingBack").classList.remove("hidden");
-  show("gamesPage");
-  document.getElementById("gamesHeading").textContent=heading;
-  document.getElementById("gamesDescription").textContent=description;
-
-  const el=document.getElementById("gameCards");
-  el.innerHTML="";
-
-  ids.forEach(id=>{
-    const game=gameList.find(g=>g[0]===id);
-    if(!game)return;
-
-    const d=document.createElement("div");
-    d.className="card";
-    d.innerHTML=`<h3>${game[1]}</h3><p>${game[2]}</p><button>Play</button>`;
-    d.querySelector("button").onclick=()=>launchGame(id);
-    el.appendChild(d);
-  });
+function openSecretGames(){
+stopActiveGame();
+document.getElementById("floatingBack").classList.remove("hidden");
+document.getElementById("gamesHeading").textContent="🎮 Secret Games Zone";
+document.getElementById("gamesDescription").textContent="Choose a game to play.";
+show("gamesPage");
+renderGameCards([...publicGames,...secretGames]);
 }
-
 function stopActiveGame(){
-  if(activeCleanup){
-    activeCleanup();
-    activeCleanup=null;
-  }
-  const p=document.getElementById("activeGame");
-  if(p){
-    p.classList.add("hidden");
-    p.innerHTML="";
-  }
+if(activeCleanup){activeCleanup();activeCleanup=null;}
+const p=document.getElementById("activeGame");
+p.classList.add("hidden");
+p.innerHTML="";
 }
 
-function launchGame(id){
-  stopActiveGame();
-  const p=document.getElementById("activeGame");
-  p.classList.remove("hidden");
-  p.innerHTML='<button class="back" onclick="openGames()">← Back to games</button><h2 class="game-title"></h2><div id="activeContent"></div>';
-  p.querySelector(".game-title").textContent=gameList.find(x=>x[0]===id)[1];
+/* -------------------- THREE.JS LOADER -------------------- */
 
-  const root=p.querySelector("#activeContent");
-
-  if(id==="sprint"||id==="challenge")mathGame3D(root,id);
-  else if(id==="platform"||id==="bfcm")platform3D(root,id);
-  else if(id==="city")city3D(root);
-  else if(id==="arcane")arcane3D(root);
-  else if(id==="memory")memory3D(root);
-  else if(id==="stars")stars3D(root);
-  else if(id==="soccer"||id==="hockey")sports3D(root,id);
-  else if(id==="skrillion")skrillionGame(root);
-
-  p.scrollIntoView({behavior:"smooth",block:"start"});
+let threePromise=null;
+function loadThree(){
+if(window.THREE)return Promise.resolve(true);
+if(threePromise)return threePromise;
+threePromise=(async()=>{
+const urls=[
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+"https://unpkg.com/three@0.160.0/build/three.min.js"
+];
+for(const url of urls){
+try{
+await new Promise((resolve,reject)=>{
+const s=document.createElement("script");
+s.src=url;s.onload=resolve;s.onerror=reject;
+document.head.appendChild(s);
+});
+if(window.THREE)return true;
+}catch(e){}
+}
+return false;
+})();
+return threePromise;
 }
 
-/* SHARED 3D WORLD */
+async function launchGame(id){
+stopActiveGame();
+const p=document.getElementById("activeGame");
+p.classList.remove("hidden");
+p.innerHTML='<button class="back" onclick="openSecretGames()">← Back to games</button><h2 class="game-title"></h2><p>Loading 3D game...</p>';
+p.querySelector(".game-title").textContent=[...publicGames,...secretGames].find(x=>x[0]===id)?.[1]||"Game";
+p.scrollIntoView({behavior:"smooth",block:"start"});
+if(id==="sprint"||id==="challenge"){
+startMathGame(p,id);return;
+}
+const ok=await loadThree();
+if(!p.isConnected||p.classList.contains("hidden"))return;
+if(!ok){
+p.innerHTML='<button class="back" onclick="openSecretGames()">← Back to games</button><h2>3D graphics could not load</h2><p>The browser could not download the Three.js graphics library from any of its backup addresses. This can happen if a network, browser content blocker, or school filter blocks the library. It does not automatically mean your internet is disconnected.</p><button onclick="launchGame("'+id+'")">Try again</button>';
+return;
+}
+try{
+if(id==="platform"||id==="bfcm")startPlatform(p,id);
+else if(id==="city")startCity(p);
+else if(id==="arcane")startArcane(p);
+else if(id==="memory")startMemory(p);
+else if(id==="stars")startStars(p);
+else if(id==="soccer"||id==="hockey")startSports(p,id);
+else if(id==="skrillion")startSkrillion(p);
+}catch(e){
+console.error(e);
+p.insertAdjacentHTML("beforeend",'<p class="feedback">This game ran into a problem. Go back to the games and try again.</p>');
+}
+}
+
+/* -------------------- SHARED 3D ENGINE -------------------- */
+
 function createWorld(root,opts={}){
-  if(!window.THREE){
-    root.innerHTML=`
-      <div class="panel">
-        <h3>3D engine could not load</h3>
-        <p>The website tried several sources for its 3D engine, but none responded.</p>
-        <p>This can happen if a network, browser extension, or content filter blocks those sources. It does not necessarily mean your internet connection is down.</p>
-        <button onclick="location.reload()">Try loading again</button>
-      </div>`;
-    return null;
-  }
+const width=Math.max(320,Math.min(root.clientWidth||900,1200));
+const height=Math.round(width*9/16);
+root.innerHTML=`
+<div class="game-wrap">
+ <div class="hud" id="hud"></div>
+ <div id="threeMount"></div>
+</div>
+<p class="game-instructions" id="help">Use WASD or arrow keys to move. Press ESC to leave the game.</p>`;
+const mount=root.querySelector("#threeMount");
+let renderer,scene,camera;
+try{
+renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+}catch(e){
+root.innerHTML="<p>Your browser could not start WebGL graphics. Try updating Safari or checking that hardware acceleration is available.</p>";
+return null;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(width,height);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.domElement.tabIndex=0;
+renderer.domElement.setAttribute("aria-label","3D game screen");
+mount.appendChild(renderer.domElement);
 
-  const width=900,height=520;
-  root.innerHTML=`
-    <div class="game-wrap">
-      <div class="hud" id="hud"></div>
-      <div id="threeMount"></div>
-      <div class="control-row">
-        <button data-key="ArrowLeft">◀</button>
-        <button data-key="ArrowUp">▲</button>
-        <button data-key="ArrowDown">▼</button>
-        <button data-key="ArrowRight">▶</button>
-        <button data-key="Space">ACTION</button>
-      </div>
-    </div>
-    <p class="game-instructions" id="help">Use WASD or arrow keys. Use the buttons on touch screens.</p>`;
+scene=new THREE.Scene();
+scene.background=new THREE.Color(opts.background??0x111a30);
+if(opts.fog!==false)scene.fog=new THREE.Fog(opts.fog??opts.background??0x111a30,opts.fogNear??35,opts.fogFar??180);
+camera=new THREE.PerspectiveCamera(58,width/height,.1,500);
+camera.position.set(0,8,16);
 
-  const mount=root.querySelector("#threeMount");
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(opts.background||0x101a32);
-  scene.fog=new THREE.Fog(opts.fog||0x101a32,25,100);
+scene.add(new THREE.HemisphereLight(0xc8dcff,0x263047,opts.hemi??1.8));
+const sun=new THREE.DirectionalLight(0xffffff,opts.sun??2.2);
+sun.position.set(-25,45,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-60;sun.shadow.camera.right=60;
+sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
+scene.add(sun);
 
-  const camera=new THREE.PerspectiveCamera(55,width/height,.1,250);
-  camera.position.set(0,9,16);
-
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setSize(width,height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  mount.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xc9dcff,0x26304a,2.1));
-
-  const sun=new THREE.DirectionalLight(0xffffff,3);
-  sun.position.set(-12,22,12);
-  sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
-  scene.add(sun);
-
-  const fill=new THREE.PointLight(0x637dff,35,55);
-  fill.position.set(8,8,-8);
-  scene.add(fill);
-
-  const mat=(color,roughness=.65,metalness=.05)=>
-    new THREE.MeshStandardMaterial({color,roughness,metalness});
-
-  function box(x,y,z,sx,sy,sz,color,material){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material||mat(color));
-    m.position.set(x,y,z);
-    m.castShadow=true;
-    m.receiveShadow=true;
-    scene.add(m);
-    return m;
-  }
-
-  function sphere(x,y,z,r,color){
-    const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color,.3,.15));
-    m.position.set(x,y,z);
-    m.castShadow=true;
-    scene.add(m);
-    return m;
-  }
-
-  function floor(color=0x27364a,size=100){
-    const f=new THREE.Mesh(new THREE.PlaneGeometry(size,size),mat(color));
-    f.rotation.x=-Math.PI/2;
-    f.receiveShadow=true;
-    scene.add(f);
-    return f;
-  }
-
-  let running=true,raf=0;
-
-  function render(){
-    if(!running)return;
-    renderer.render(scene,camera);
-    raf=requestAnimationFrame(render);
-  }
-  render();
-
-  const keys={};
-
-  function kd(e){
-    keys[e.code]=true;
-    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();
-  }
-  function ku(e){keys[e.code]=false;}
-
-  window.addEventListener("keydown",kd);
-  window.addEventListener("keyup",ku);
-
-  root.querySelectorAll("[data-key]").forEach(b=>{
-    const k=b.dataset.key;
-    b.onpointerdown=e=>{e.preventDefault();keys[k]=true;};
-    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=false;
-  });
-
-  function cleanup(){
-    running=false;
-    cancelAnimationFrame(raf);
-    window.removeEventListener("keydown",kd);
-    window.removeEventListener("keyup",ku);
-    renderer.dispose();
-    scene.traverse(o=>{
-      if(o.geometry)o.geometry.dispose();
-      if(o.material){
-        if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
-        else o.material.dispose();
-      }
-    });
-  }
-
-  return {
-    scene,camera,renderer,keys,box,sphere,floor,mat,cleanup,root,THREE,
-    get running(){return running;},
-    get raf(){return raf;},
-    set raf(value){raf=value;}
-  };
+const keys={};
+let running=true,raf=0,lastTime=0,updateFn=()=>{};
+function mat(color,roughness=.7,metalness=.05,extra={}){
+return new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+}
+function box(x,y,z,sx,sy,sz,color,material){
+const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material||mat(color));
+m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function sphere(x,y,z,r,color,segments=24){
+const m=new THREE.Mesh(new THREE.SphereGeometry(r,segments,16),mat(color,.35,.12));
+m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function floor(color=0x26364a,size=100){
+const f=new THREE.Mesh(new THREE.PlaneGeometry(size,size),mat(color,.95));
+f.rotation.x=-Math.PI/2;f.receiveShadow=true;scene.add(f);return f;
+}
+function add(mesh){scene.add(mesh);return mesh;}
+function start(fn){
+updateFn=fn||(()=>{});
+lastTime=performance.now();
+function frame(now){
+if(!running)return;
+const dt=Math.min((now-lastTime)/1000,.05);
+lastTime=now;
+updateFn(dt,now);
+renderer.render(scene,camera);
+raf=requestAnimationFrame(frame);
+}
+raf=requestAnimationFrame(frame);
+}
+function keyDown(e){
+if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();
+keys[e.code]=true;
+if(e.code==="Escape")openSecretGames();
+}
+function keyUp(e){keys[e.code]=false;}
+window.addEventListener("keydown",keyDown);
+window.addEventListener("keyup",keyUp);
+renderer.domElement.addEventListener("click",()=>renderer.domElement.focus());
+function resize(){
+if(!running)return;
+const w=Math.max(320,mount.clientWidth||width);
+const h=Math.round(w*9/16);
+renderer.setSize(w,h);
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);
+function cleanup(){
+running=false;
+cancelAnimationFrame(raf);
+window.removeEventListener("keydown",keyDown);
+window.removeEventListener("keyup",keyUp);
+window.removeEventListener("resize",resize);
+renderer.dispose();
+scene.traverse(o=>{
+if(o.geometry)o.geometry.dispose();
+if(o.material){
+if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
+else o.material.dispose();
+}
+});
+}
+return{scene,camera,renderer,keys,mat,box,sphere,floor,add,start,cleanup,root,THREE,
+get running(){return running;}};
 }
 
-function makePlayer(w,color=0x55bfff){
-  const body=w.box(0,1,0,.9,1.5,.65,color);
-  const head=w.sphere(0,2,0,.43,0xffd1a6);
-  const glow=new THREE.PointLight(color,2,5);
-  glow.position.set(0,2,0);
-  w.scene.add(glow);
-  return{body,head,glow};
+function makePerson(w,color=0x55bfff){
+const group=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,5,10),w.mat(color,.5));
+body.position.y=1.05;group.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),w.mat(0xffd0a4,.4));
+head.position.y=1.85;group.add(head);
+const legs=[];
+for(const x of [-.2,.2]){
+const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.65,.24),w.mat(0x20283c));
+leg.position.set(x,.35,0);group.add(leg);legs.push(leg);
+}
+w.scene.add(group);
+return{group,body,head,legs};
 }
 
-/* NUMBER SPRINT + NUMBER CHALLENGE */
-function mathGame3D(root,mode){
-  const w=createWorld(root,{background:0x10172d});
-  if(!w)return;
+/* -------------------- NUMBER GAMES -------------------- */
 
-  w.floor(0x26365c);
-
-  for(let i=0;i<32;i++){
-    const x=rand(-22,22),z=rand(-20,15),h=rand(2,9);
-    w.box(x,h/2,z,rand(1,3),h,rand(1,3),choose([0x334b80,0x55417d,0x236b7c]));
-  }
-
-  const orb=w.sphere(0,2,0,1.1,0x8b9cff);
-  const player=makePlayer(w,0x66d9ff);
-  player.body.position.set(0,.9,5);
-  player.head.position.set(0,1.9,5);
-  w.camera.position.set(0,8,15);
-  w.camera.lookAt(0,1,0);
-
-  let pts=0,answer=0;
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="score3">Score: 0</span><span class="pill" id="q3"></span>';
-
-  root.insertAdjacentHTML("beforeend",`
-    <div class="panel">
-      <input class="answer" id="math3Answer" placeholder="Your answer">
-      <button id="math3Check">Submit</button>
-      <button class="secondary" id="math3Next">Next</button>
-      <p id="math3Feedback"></p>
-    </div>`);
-
-  function next(){
-    const a=rand(2,20),b=rand(2,15);
-    const q=mode==="sprint"
-      ?choose([[`${a} + ${b} = ?`,a+b],[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a]])
-      :choose([[`What is 5 more than ${a*3}?`,a*3+5],[`What is ${a} × ${b}?`,a*b],[`What is half of ${a*2}?`,a]]);
-
-    root.querySelector("#q3").textContent=q[0];
-    answer=q[1];
-    root.querySelector("#math3Answer").value="";
-  }
-
-  root.querySelector("#math3Check").onclick=()=>{
-    if(Number(root.querySelector("#math3Answer").value)===answer){
-      pts++;
-      root.querySelector("#math3Feedback").textContent="Correct!";
-    }else{
-      root.querySelector("#math3Feedback").textContent="Not quite. Try again or press Next.";
-    }
-    root.querySelector("#score3").textContent="Score: "+pts;
-  };
-
-  root.querySelector("#math3Next").onclick=next;
-  next();
-
-  let t=0;
-  const old=w.renderer.render.bind(w.renderer);
-
-  function animate(){
-    if(!w.running)return;
-    t+=.02;
-    orb.position.y=2+Math.sin(t)*.4;
-    orb.rotation.y+=.025;
-    player.body.position.x=Math.sin(t*.6)*1.5;
-    w.camera.position.x=Math.sin(t*.25)*2;
-    w.camera.lookAt(0,1,0);
-    old(w.scene,w.camera);
-    w.raf=requestAnimationFrame(animate);
-  }
-
-  cancelAnimationFrame(w.raf);
-  animate();
-  activeCleanup=w.cleanup;
+function startMathGame(root,mode){
+const w=createWorld(root,{background:0x111a36});
+if(!w)return;
+w.floor(0x24385b,100);
+for(let i=0;i<50;i++){
+const x=rand(-35,35),z=rand(-35,25),h=rand(2,12);
+const pillar=w.box(x,h/2,z,rand(1,3),h,rand(1,3),choose([0x344c80,0x59417e,0x236b7c]));
+}
+const orb=w.sphere(0,2,0,1.1,0x8b9cff);
+const player=makePerson(w,0x55cfff);
+player.group.position.set(0,0,5);
+w.camera.position.set(0,9,17);w.camera.lookAt(0,1,0);
+let points=0,answer=0,seconds=45,over=false;
+root.querySelector("#hud").innerHTML='<span class="pill" id="mathScore">Score: 0</span><span class="pill" id="mathTimer">Time: 45</span><span class="pill" id="mathQuestion"></span>';
+root.insertAdjacentHTML("beforeend",'<div class="panel"><input class="answer" id="mathInput" placeholder="Your answer" inputmode="decimal"><button id="mathSubmit">Submit</button><button class="secondary" id="mathNext">Skip</button><p id="mathFeedback"></p></div>');
+function next(){
+if(over)return;
+const a=rand(2,20),b=rand(2,15);
+const q=mode==="sprint"
+?choose([[`${a} + ${b} = ?`,a+b],[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a]])
+:choose([[`What is 5 more than ${a*3}?`,a*3+5],[`What is ${a} × ${b}?`,a*b],[`What is half of ${a*2}?`,a]]);
+root.querySelector("#mathQuestion").textContent=q[0];
+answer=q[1];root.querySelector("#mathInput").value="";
+root.querySelector("#mathFeedback").textContent="";
+}
+function submit(){
+if(over)return;
+const value=root.querySelector("#mathInput").value.trim();
+if(!value)return;
+if(Math.abs(Number(value)-answer)<.0001){
+points++;
+root.querySelector("#mathFeedback").textContent="Correct!";
+}else root.querySelector("#mathFeedback").textContent="Not quite. Keep going!";
+root.querySelector("#mathScore").textContent="Score: "+points;
+next();
+}
+root.querySelector("#mathSubmit").onclick=submit;
+root.querySelector("#mathNext").onclick=next;
+root.querySelector("#mathInput").addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
+next();
+let elapsed=0;
+w.start((dt,now)=>{
+elapsed+=dt;
+if(elapsed>=1){
+seconds--;elapsed=0;
+root.querySelector("#mathTimer").textContent="Time: "+seconds;
+if(seconds<=0){
+over=true;
+root.querySelector("#mathFeedback").textContent="Time's up! Final score: "+points;
+}
+}
+orb.position.y=2+Math.sin(now*.002)*.4;
+orb.rotation.y+=dt;
+player.group.position.x=Math.sin(now*.0005)*2;
+w.camera.position.x=Math.sin(now*.00025)*2;
+w.camera.lookAt(0,1,0);
+});
+activeCleanup=w.cleanup;
 }
 
-/* PLATFORMER + BFCM SKATEPARK */
-function platform3D(root,mode){
-  const w=createWorld(root,{background:0x7a9ed2,fog:0x7a9ed2});
-  if(!w)return;
+/* -------------------- PLATFORMER + SKATEPARK -------------------- */
 
-  w.floor(0x294b44,100);
-
-  for(let i=0;i<35;i++){
-    const cloud=w.sphere(rand(-35,35),rand(9,19),rand(-35,25),rand(1,3),0xeaf4ff);
-    cloud.scale.set(1.8,.65,1);
-  }
-
-  for(let i=0;i<13;i++){
-    w.box(-15+i*2.6,rand(0,3),-i*5,3,.5,3,choose([0x5579d8,0x48a9a2,0x9a75d9]));
-  }
-
-  const player=makePlayer(w,0xffc85c);
-  player.body.position.set(-15,1,4);
-  player.head.position.set(-15,2,4);
-  w.camera.position.set(-13,8,13);
-  w.camera.lookAt(-10,1,-10);
-
-  let vx=0,vy=0,vz=0,score=0,finished=false;
-
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="platScore">Items: 0</span><span class="pill">Reach the final platform!</span>';
-  root.querySelector("#help").textContent=
-    "WASD or arrows to move. SPACE or UP to jump. Collect the floating items.";
-
-  const items=[];
-  for(let i=0;i<(mode==="bfcm"?4:8);i++){
-    items.push(w.sphere(-15+i*2.6,2.4,-i*5,.38,
-      mode==="bfcm"?[0x66d9ff,0xffcf58,0x8c7dff,0xff78a9][i]:0xffe77b));
-  }
-
-  function update(){
-    if(!w.running)return;
-    const k=w.keys;
-
-    if(k.ArrowLeft||k.KeyA)vx-=.018;
-    if(k.ArrowRight||k.KeyD)vx+=.018;
-    if(k.ArrowUp||k.KeyW)vz-=.018;
-    if(k.ArrowDown||k.KeyS)vz+=.018;
-
-    vx*=.91;
-    vz*=.91;
-
-    if((k.Space||k.ArrowUp||k.KeyW)&&player.body.position.y<=1.1)vy=.24;
-
-    vy-=.012;
-    player.body.position.x+=vx;
-    player.body.position.z+=vz;
-    player.body.position.y+=vy;
-
-    if(player.body.position.y<1){
-      player.body.position.y=1;
-      vy=0;
-    }
-
-    player.head.position.set(player.body.position.x,player.body.position.y+1,player.body.position.z);
-    player.glow.position.copy(player.head.position);
-
-    items.forEach((g,i)=>{
-      if(g.visible&&g.position.distanceTo(player.body.position)<1.5){
-        g.visible=false;
-        score++;
-        root.querySelector("#platScore").textContent=(mode==="bfcm"?"Letters":"Items")+": "+score;
-      }
-      g.rotation.y+=.035;
-      g.position.y=2.4+Math.sin(performance.now()*.002+i)*.3;
-    });
-
-    if(player.body.position.y<-5){
-      player.body.position.set(-15,1,4);
-      player.head.position.set(-15,2,4);
-      vx=0;vz=0;
-    }
-
-    w.camera.position.lerp(new THREE.Vector3(
-      player.body.position.x-2,
-      player.body.position.y+7,
-      player.body.position.z+10
-    ),.06);
-
-    w.camera.lookAt(player.body.position.x,player.body.position.y,player.body.position.z-5);
-
-    if(player.body.position.z<-62&&!finished){
-      finished=true;
-      root.querySelector("#help").textContent="FINISH! You completed the 3D course!";
-    }
-
-    w.renderer.render(w.scene,w.camera);
-    w.raf=requestAnimationFrame(update);
-  }
-
-  cancelAnimationFrame(w.raf);
-  update();
-  activeCleanup=w.cleanup;
+function startPlatform(root,mode){
+const skate=mode==="bfcm";
+const w=createWorld(root,{background:skate?0x9db8d8:0x7b9ed2,fog:skate?0x9db8d8:0x7b9ed2});
+if(!w)return;
+w.floor(skate?0x555b69:0x315348,140);
+for(let i=0;i<25;i++){
+const cloud=w.sphere(rand(-40,40),rand(10,22),rand(-55,20),rand(1,3),0xeaf4ff);
+cloud.scale.set(2,.6,1);
+}
+const platforms=[];
+for(let i=0;i<18;i++){
+const x=-13+i*2.4,z=-i*4.2,y=(i%3)*.5;
+const p=w.box(x,y,z,3.3,.55,3.3,skate?choose([0x56758e,0x8c668e,0x4e8b83]):choose([0x5579d8,0x48a9a2,0x9a75d9]));
+platforms.push(p);
+}
+const player=makePerson(w,skate?0xffc85c:0xffc85c);
+player.group.position.set(-13,0,4);
+w.camera.position.set(-13,9,14);
+let vx=0,vy=0,vz=0,score=0,onGround=true;
+const gems=[];
+for(let i=0;i<(skate?12:10);i++){
+const gem=w.sphere(-13+i*2.4,2.2,-i*4.2,.36,skate?0xffce5c:0x8cf7ff);
+gems.push(gem);
+}
+root.querySelector("#hud").innerHTML='<span class="pill" id="platScore">Collected: 0</span><span class="pill">Reach the finish!</span>';
+root.querySelector("#help").textContent="WASD or arrow keys to move. Press SPACE to jump. Collect the glowing objects and reach the end.";
+w.start((dt,now)=>{
+const k=w.keys;
+const speed=13*dt;
+if(k.ArrowLeft||k.KeyA)vx-=speed;
+if(k.ArrowRight||k.KeyD)vx+=speed;
+if(k.ArrowUp||k.KeyW)vz-=speed;
+if(k.ArrowDown||k.KeyS)vz+=speed;
+vx*=Math.pow(.06,dt);vz*=Math.pow(.06,dt);
+if((k.Space||k.KeyW)&&onGround){vy=8;onGround=false;}
+vy-=19*dt;
+player.group.position.x+=vx;
+player.group.position.z+=vz;
+player.group.position.y+=vy*dt;
+onGround=false;
+for(const p of platforms){
+const px=p.position.x,pz=p.position.z,py=p.position.y;
+if(Math.abs(player.group.position.x-px)<1.65&&Math.abs(player.group.position.z-pz)<1.65&&
+player.group.position.y<=py+.75&&player.group.position.y>=py-.2&&vy<=0){
+player.group.position.y=py+.55;vy=0;onGround=true;
+}
+}
+gems.forEach(g=>{
+if(g.visible&&g.position.distanceTo(player.group.position.clone().add(new THREE.Vector3(0,1,0)))<1.2){
+g.visible=false;score++;
+root.querySelector("#platScore").textContent="Collected: "+score;
+}
+g.rotation.y+=dt*2;
+g.position.y=2.2+Math.sin(now*.002+g.position.x)*.25;
+});
+if(player.group.position.y<-8){
+player.group.position.set(-13,0,4);vx=0;vy=0;vz=0;
+}
+w.camera.position.lerp(new THREE.Vector3(player.group.position.x-2,player.group.position.y+8,player.group.position.z+11),.08);
+w.camera.lookAt(player.group.position.x,player.group.position.y,player.group.position.z-5);
+if(player.group.position.z<-72)root.querySelector("#help").textContent="FINISH! You completed the course!";
+});
+activeCleanup=w.cleanup;
 }
 
-/* CITY DRIVER */
-function city3D(root){
-  const w=createWorld(root,{background:0x91b7d8,fog:0x91b7d8});
-  if(!w)return;
+/* -------------------- CITY DRIVER -------------------- */
 
-  w.floor(0x354b40,150);
+function makeWindowTexture(){
+const c=document.createElement("canvas");
+c.width=256;c.height=512;
+const ctx=c.getContext("2d");
+const grad=ctx.createLinearGradient(0,0,256,512);
+grad.addColorStop(0,"#17243b");grad.addColorStop(1,"#34435a");
+ctx.fillStyle=grad;ctx.fillRect(0,0,256,512);
+for(let y=12;y<500;y+=34){
+for(let x=12;x<250;x+=31){
+const lit=Math.random()>.29;
+ctx.fillStyle=lit?choose(["#ffe6a0","#d9eaff","#ffcc76","#b9d9ff"]):"#101a2a";
+ctx.fillRect(x,y,19,23);
+if(lit){ctx.fillStyle="#fff4d2";ctx.globalAlpha=.25;ctx.fillRect(x+2,y+2,4,19);ctx.globalAlpha=1;}
+}
+}
+return new THREE.CanvasTexture(c);
+}
+function makeSignTexture(label,color="#8dffdb"){
+const c=document.createElement("canvas");
+c.width=512;c.height=128;
+const ctx=c.getContext("2d");
+ctx.fillStyle="#101725";ctx.fillRect(0,0,512,128);
+ctx.strokeStyle=color;ctx.lineWidth=5;ctx.strokeRect(5,5,502,118);
+ctx.shadowColor=color;ctx.shadowBlur=18;ctx.fillStyle=color;
+ctx.font="bold 54px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillText(label,256,65);
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function startCity(root){
+const w=createWorld(root,{background:0x090e1b,fog:0x10182a,fogNear:65,fogFar:240,hemi:.7,sun:.35});
+if(!w)return;
+const scene=w.scene;
+scene.background=new THREE.Color(0x080d19);
+scene.fog=new THREE.Fog(0x10182a,70,230);
+const groundMat=w.mat(0x34383f,.95);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),groundMat);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
 
-  for(let x=-45;x<=45;x+=15){
-    w.box(x,.06,0,5,.12,120,0x333a45);
-    for(let z=-55;z<55;z+=12)w.box(x,.14,z,.18,.05,4,0xe7d38a);
-  }
-
-  for(let z=-45;z<=45;z+=15){
-    w.box(0,.06,z,120,.12,5,0x333a45);
-    for(let x=-55;x<55;x+=12)w.box(x,.14,z,4,.05,.18,0xe7d38a);
-  }
-
-  for(let x=-50;x<=50;x+=15){
-    for(let z=-50;z<=50;z+=15){
-      if(Math.abs(x)<8&&Math.abs(z)<8)continue;
-
-      const h=rand(5,16);
-      const b=w.box(x,h/2+.2,z,rand(5,9),h,rand(5,9),choose([0x53647a,0x667487,0x756a80,0x496b70]));
-
-      /* Building windows are attached using local coordinates. */
-      for(let wy=-h/2+1.5;wy<h/2;wy+=2){
-        for(let wx=-2;wx<=2;wx+=2){
-          const win=new THREE.Mesh(new THREE.BoxGeometry(.6,.7,.08),w.mat(0xffd982));
-          win.position.set(wx,wy,2.55);
-          b.add(win);
-        }
-      }
-    }
-  }
-
-  const car=w.box(0,.65,0,2.3,.9,4,0x28a5ff);
-  const roof=w.box(0,1.25,-.3,1.5,.55,1.8,0x193b62);
-  car.add(roof);
-
-  const wheelMat=w.mat(0x151820);
-  for(const x of [-1,1]){
-    for(const z of [-1.25,1.25]){
-      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,20),wheelMat);
-      wheel.rotation.z=Math.PI/2;
-      wheel.position.set(x,.35,z);
-      car.add(wheel);
-    }
-  }
-
-  let angle=0,speed=0,deliveries=0;
-  const targets=[];
-
-  for(const [x,z] of [[-30,-30],[30,-30],[-30,30],[30,30],[0,-45]]){
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.16,12,32),w.mat(0xffd75e,.3,.3));
-    ring.position.set(x,1.6,z);
-    w.scene.add(ring);
-    targets.push(ring);
-  }
-
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="speed">Speed: 0</span><span class="pill" id="delivery">Deliveries: 0/5</span>';
-  root.querySelector("#help").textContent=
-    "WASD or arrow keys to drive. SPACE boosts. Collect all five glowing delivery rings.";
-
-  function update(){
-    if(!w.running)return;
-    const k=w.keys;
-
-    if(k.ArrowUp||k.KeyW)speed=Math.min(1.1,speed+.018);
-    else if(k.ArrowDown||k.KeyS)speed=Math.max(-.45,speed-.018);
-    else speed*=.985;
-
-    if(k.Space)speed=Math.min(1.4,speed+.012);
-    if(k.ArrowLeft||k.KeyA)angle+=.035;
-    if(k.ArrowRight||k.KeyD)angle-=.035;
-
-    car.position.x+=Math.sin(angle)*speed;
-    car.position.z+=Math.cos(angle)*speed;
-    car.rotation.y=angle;
-    car.position.x=THREE.MathUtils.clamp(car.position.x,-55,55);
-    car.position.z=THREE.MathUtils.clamp(car.position.z,-55,55);
-
-    targets.forEach(t=>{
-      if(t.visible&&t.position.distanceTo(car.position)<3){
-        t.visible=false;
-        deliveries++;
-      }
-      t.rotation.y+=.025;
-      t.position.y=1.6+Math.sin(performance.now()*.002)*.3;
-    });
-
-    w.camera.position.lerp(new THREE.Vector3(
-      car.position.x-Math.sin(angle)*10,7,
-      car.position.z-Math.cos(angle)*10
-    ),.08);
-
-    w.camera.lookAt(car.position.x,0,car.position.z);
-    root.querySelector("#speed").textContent="Speed: "+Math.round(Math.abs(speed)*100);
-    root.querySelector("#delivery").textContent="Deliveries: "+deliveries+"/5";
-
-    if(deliveries===5)root.querySelector("#help").textContent="All deliveries complete! Great driving!";
-
-    w.renderer.render(w.scene,w.camera);
-    w.raf=requestAnimationFrame(update);
-  }
-
-  cancelAnimationFrame(w.raf);
-  update();
-  activeCleanup=w.cleanup;
+/* Asphalt city blocks and road grid */
+const roadMat=w.mat(0x20252e,.96);
+const sidewalkMat=w.mat(0x62636a,.9);
+for(let x=-120;x<=120;x+=40){
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,250),roadMat);
+road.rotation.x=-Math.PI/2;road.position.set(x,.015,0);scene.add(road);
+const left=new THREE.Mesh(new THREE.PlaneGeometry(2,250),sidewalkMat);
+left.rotation.x=-Math.PI/2;left.position.set(x-7.5,.03,0);scene.add(left);
+const right=left.clone();right.position.x=x+7.5;scene.add(right);
+for(let z=-120;z<120;z+=12){
+const dash=w.box(x,.045,z, .22,.035,5.2,0xd4c78e);
+}
+}
+for(let z=-120;z<=120;z+=40){
+const road=new THREE.Mesh(new THREE.PlaneGeometry(250,13),roadMat);
+road.rotation.x=-Math.PI/2;road.position.set(0,.02,z);scene.add(road);
+const a=new THREE.Mesh(new THREE.PlaneGeometry(250,2),sidewalkMat);
+a.rotation.x=-Math.PI/2;a.position.set(0,.03,z-7.5);scene.add(a);
+const b=a.clone();b.position.z=z+7.5;scene.add(b);
+for(let x=-120;x<120;x+=12)w.box(x,.05,z,.22,.035,5.2,0xd4c78e);
 }
 
-/* ARCANE ARENA */
-function arcane3D(root){
-  const w=createWorld(root,{background:0x100b26,fog:0x100b26});
-  if(!w)return;
-
-  w.floor(0x29213e,100);
-
-  const arena=new THREE.Mesh(new THREE.CylinderGeometry(22,22,.7,64),w.mat(0x51416e));
-  arena.position.y=-.4;
-  w.scene.add(arena);
-
-  for(let i=0;i<14;i++){
-    const a=i/14*Math.PI*2;
-    const pillar=w.box(Math.cos(a)*17,3,Math.sin(a)*17,1.3,6,1.3,0x44325f);
-    const flame=new THREE.PointLight(0x9c67ff,5,12);
-    flame.position.set(pillar.position.x,5,pillar.position.z);
-    w.scene.add(flame);
-  }
-
-  const player=makePlayer(w,0x65d9ff);
-  player.body.position.set(0,1,7);
-  player.head.position.set(0,2,7);
-
-  const enemies=[];
-  for(let i=0;i<6;i++){
-    const group=new THREE.Group();
-    const body=new THREE.Mesh(new THREE.SphereGeometry(.85,24,18),w.mat(0x493276,.25));
-    body.position.y=.9;
-    group.add(body);
-
-    const eyes=w.mat(0xbba5ff,.2);
-    for(const x of [-.3,.3]){
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.12,12,12),eyes);
-      eye.position.set(x,1.1,.72);
-      group.add(eye);
-    }
-
-    group.position.set(rand(-13,13),0,rand(-12,2));
-    w.scene.add(group);
-    enemies.push({group,hp:2});
-  }
-
-  const bolts=[],particles=[];
-  let score=0,lastShot=0;
-
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="arcScore">Shadow creatures defeated: 0</span><span class="pill">Fantasy magic arena</span>';
-  root.querySelector("#help").textContent=
-    "Move with WASD or arrows. Click in the arena or press SPACE to cast magic at the nearest shadow creature.";
-
-  function cast(){
-    if(performance.now()-lastShot<250)return;
-    lastShot=performance.now();
-
-    let target=null,best=Infinity;
-    enemies.forEach(e=>{
-      if(e.hp>0){
-        const d=e.group.position.distanceTo(player.body.position);
-        if(d<best){best=d;target=e;}
-      }
-    });
-    if(!target)return;
-
-    const start=player.body.position.clone();
-    start.y+=1;
-    const end=target.group.position.clone();
-    end.y+=1;
-    const dir=end.clone().sub(start).normalize();
-
-    const orb=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),w.mat(0xc6a0ff,.15,.3));
-    orb.position.copy(start);
-    w.scene.add(orb);
-    bolts.push({orb,target,dir});
-  }
-
-  w.renderer.domElement.addEventListener("pointerdown",cast);
-
-  function update(){
-    if(!w.running)return;
-    const k=w.keys;
-
-    if(k.ArrowLeft||k.KeyA)player.body.position.x-=.14;
-    if(k.ArrowRight||k.KeyD)player.body.position.x+=.14;
-    if(k.ArrowUp||k.KeyW)player.body.position.z-=.14;
-    if(k.ArrowDown||k.KeyS)player.body.position.z+=.14;
-    if(k.Space)cast();
-
-    player.body.position.x=THREE.MathUtils.clamp(player.body.position.x,-18,18);
-    player.body.position.z=THREE.MathUtils.clamp(player.body.position.z,-18,18);
-    player.head.position.set(player.body.position.x,2,player.body.position.z);
-    player.glow.position.copy(player.head.position);
-
-    enemies.forEach(e=>{
-      if(e.hp<=0)return;
-      e.group.position.y=.2+Math.sin(performance.now()*.003+e.group.position.x)*.3;
-      e.group.rotation.y+=.012;
-    });
-
-    for(let i=bolts.length-1;i>=0;i--){
-      const b=bolts[i];
-      b.orb.position.addScaledVector(b.dir,.55);
-
-      if(b.orb.position.distanceTo(b.target.group.position.clone().add(new THREE.Vector3(0,1,0)))<1.2){
-        b.target.hp--;
-        w.scene.remove(b.orb);
-        bolts.splice(i,1);
-
-        if(b.target.hp<=0){
-          b.target.group.visible=false;
-          score++;
-          root.querySelector("#arcScore").textContent="Shadow creatures defeated: "+score;
-
-          for(let j=0;j<18;j++){
-            const p=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),w.mat(choose([0xffba78,0xbda2ff,0x7bdcff])));
-            p.position.copy(b.target.group.position);
-            w.scene.add(p);
-            particles.push({mesh:p,life:50,v:new THREE.Vector3(Math.random()-.5,Math.random(),Math.random()-.5)});
-          }
-        }
-      }
-    }
-
-    particles.forEach(p=>{
-      p.mesh.position.addScaledVector(p.v,.12);
-      p.life--;
-      p.mesh.scale.multiplyScalar(.97);
-    });
-
-    for(let i=particles.length-1;i>=0;i--){
-      if(particles[i].life<=0){
-        w.scene.remove(particles[i].mesh);
-        particles.splice(i,1);
-      }
-    }
-
-    w.camera.position.lerp(new THREE.Vector3(player.body.position.x,10,player.body.position.z+15),.06);
-    w.camera.lookAt(player.body.position.x,0,player.body.position.z);
-    w.renderer.render(w.scene,w.camera);
-    w.raf=requestAnimationFrame(update);
-  }
-
-  cancelAnimationFrame(w.raf);
-  update();
-
-  activeCleanup=()=>{
-    w.renderer.domElement.removeEventListener("pointerdown",cast);
-    w.cleanup();
-  };
+/* Buildings with window textures, ledges and rooftop details */
+const windowTex=makeWindowTexture();
+const buildingMat=new THREE.MeshStandardMaterial({map:windowTex,roughness:.8,metalness:.12});
+const buildingColors=[0x657080,0x756d68,0x4e5d6c,0x776d7a,0x465968,0x8a7b6b];
+const signs=["HOTEL","ARCADE","MARKET","CAFE","CITY PLAZA","NIGHT SHOP","PARKING"];
+let signIndex=0;
+for(let x=-105;x<=105;x+=40){
+for(let z=-105;z<=105;z+=40){
+if(Math.abs(x)<19&&Math.abs(z)<19)continue;
+const h=rand(13,48),width=rand(15,23),depth=rand(15,23);
+const building=new THREE.Mesh(new THREE.BoxGeometry(width,h,depth),buildingMat.clone());
+building.position.set(x,h/2,z);
+building.material.color.setHex(choose(buildingColors));
+building.castShadow=true;building.receiveShadow=true;scene.add(building);
+const roof=w.box(x,h+.25,z,width+.6,.5,depth+.6,0x343b48);
+for(let r=0;r<rand(1,4);r++){
+w.box(x+rand(-6,6),h+1+rand(0,2),z+rand(-6,6),rand(1,3),rand(1,3),rand(1,3),0x323b4c);
+}
+if(signIndex<signs.length){
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(width-2,12),2.7),
+new THREE.MeshBasicMaterial({map:makeSignTexture(signs[signIndex++]),side:THREE.DoubleSide}));
+sign.position.set(x,3,z+depth/2+.04);scene.add(sign);
+}
+}
 }
 
-/* COLOR MEMORY */
-function memory3D(root){
-  const w=createWorld(root,{background:0x111a36});
-  if(!w)return;
-
-  w.floor(0x273451);
-  const colors=[0xff526b,0x42d88a,0x438dff,0xffd34f];
-
-  const blocks=colors.map((c,i)=>w.box((i-1.5)*3,1,0,2,2,2,c));
-
-  w.camera.position.set(0,9,13);
-  w.camera.lookAt(0,1,0);
-
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="memLevel">Level: 0</span><span class="pill" id="memStatus">Press Start</span>';
-
-  root.insertAdjacentHTML("beforeend",
-    '<button id="memStart">Start / next round</button><div class="control-row" id="memButtons"></div>');
-
-  const buttons=root.querySelector("#memButtons");
-
-  colors.forEach((c,i)=>{
-    const b=document.createElement("button");
-    b.textContent=["RED","GREEN","BLUE","YELLOW"][i];
-    b.style.background="#"+c.toString(16);
-    b.onclick=()=>pick(i);
-    buttons.appendChild(b);
-  });
-
-  let seq=[],pos=0,locked=true,timers=[],level=0;
-
-  function flash(i){
-    blocks[i].scale.set(1.35,1.35,1.35);
-    blocks[i].material.emissive.setHex(colors[i]);
-    setTimeout(()=>{
-      blocks[i].scale.set(1,1,1);
-      blocks[i].material.emissive.setHex(0x000000);
-    },350);
-  }
-
-  function play(){
-    locked=true;
-    pos=0;
-    seq.forEach((n,i)=>timers.push(setTimeout(()=>flash(n),600+i*650)));
-    timers.push(setTimeout(()=>{
-      locked=false;
-      root.querySelector("#memStatus").textContent="Your turn!";
-    },600+seq.length*650));
-  }
-
-  function pick(i){
-    if(locked)return;
-    flash(i);
-    if(i!==seq[pos]){
-      locked=true;
-      seq=[];
-      root.querySelector("#memStatus").textContent="Game over. Press Start to retry.";
-      return;
-    }
-    pos++;
-    if(pos===seq.length){
-      locked=true;
-      root.querySelector("#memStatus").textContent="Correct! Press next round.";
-    }
-  }
-
-  root.querySelector("#memStart").onclick=()=>{
-    if(seq.length===0)level=0;
-    seq.push(rand(0,3));
-    level=seq.length;
-    root.querySelector("#memLevel").textContent="Level: "+level;
-    play();
-  };
-
-  let raf;
-  function animate(){
-    if(!w.running)return;
-    blocks.forEach((b,i)=>{
-      b.rotation.y+=.006;
-      b.position.y=1+Math.sin(performance.now()*.001+i)*.12;
-    });
-    w.renderer.render(w.scene,w.camera);
-    raf=requestAnimationFrame(animate);
-  }
-
-  cancelAnimationFrame(w.raf);
-  animate();
-
-  activeCleanup=()=>{
-    timers.forEach(clearTimeout);
-    cancelAnimationFrame(raf);
-    w.cleanup();
-  };
+/* Street lamps */
+for(let x=-100;x<=100;x+=20){
+for(let z=-110;z<=110;z+=40){
+const pole=w.box(x,3,z,.16,6,.16,0x252c38);
+w.box(x+.7,5.8,z,1.5,.13,.13,0x252c38);
+const bulb=new THREE.PointLight(0xffd69a,16,22,2);
+bulb.position.set(x+.8,5.5,z);scene.add(bulb);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),new THREE.MeshBasicMaterial({color:0xffdfad}));
+glow.position.copy(bulb.position);scene.add(glow);
+}
 }
 
-/* STAR CATCHER */
-function stars3D(root){
-  const w=createWorld(root,{background:0x09162c});
-  if(!w)return;
+/* Realistic-ish detailed car model made from separate 3D parts */
+const car=new THREE.Group();
+scene.add(car);
+const paint=new THREE.MeshStandardMaterial({color:0xd6d9df,metalness:.72,roughness:.24});
+const darkGlass=new THREE.MeshStandardMaterial({color:0x101d2d,metalness:.35,roughness:.12});
+const chrome=new THREE.MeshStandardMaterial({color:0xaab5c4,metalness:.9,roughness:.2});
+const redLight=new THREE.MeshStandardMaterial({color:0xff1d25,emissive:0xb50010,emissiveIntensity:2});
+const headLight=new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xb9ddff,emissiveIntensity:2.3});
+function carPart(geo,material,x,y,z){
+const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);
+m.castShadow=true;m.receiveShadow=true;car.add(m);return m;
+}
+carPart(new THREE.BoxGeometry(2.25,.55,4.5),paint,0,.78,0);
+carPart(new THREE.BoxGeometry(2.05,.18,3.9),paint,0,1.02,-.02);
+const cabin=carPart(new THREE.BoxGeometry(1.75,.85,2.25),darkGlass,0,1.45,-.25);
+const roof=carPart(new THREE.BoxGeometry(1.8,.12,2.2),paint,0,1.9,-.25);
+carPart(new THREE.BoxGeometry(1.85,.12,.18),paint,0,1.08,1.9);
+carPart(new THREE.BoxGeometry(1.85,.12,.18),paint,0,1.08,-1.9);
+for(const side of [-1,1]){
+carPart(new THREE.BoxGeometry(.07,.58,1.9),chrome,side*1.03,1.47,-.25);
+carPart(new THREE.BoxGeometry(.08,.08,.3),chrome,side*1.13,1.25,1.3);
+for(const z of [-1.48,1.48]){
+const wheel=new THREE.Group();wheel.position.set(side*1.12,.48,z);car.add(wheel);
+const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,32),w.mat(0x101216,.92));
+tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.3,24),chrome);
+rim.rotation.z=Math.PI/2;wheel.add(rim);
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.31,16),w.mat(0x333b48,.4,.7));
+hub.rotation.z=Math.PI/2;wheel.add(hub);
+for(let j=0;j<5;j++){
+const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.42,.045),chrome);
+spoke.position.y=.0;spoke.rotation.z=j*Math.PI/5;wheel.add(spoke);
+}
+}
+}
+for(const side of [-1,1]){
+carPart(new THREE.BoxGeometry(.55,.18,.1),headLight,side*.72,.83,2.27);
+carPart(new THREE.BoxGeometry(.55,.2,.1),redLight,side*.72,.85,-2.27);
+}
+carPart(new THREE.BoxGeometry(1.5,.12,.35),paint,0,1.15,-2.12);
+carPart(new THREE.BoxGeometry(1.2,.12,.3),chrome,0,.55,2.25);
+car.position.set(0,0,12);
 
-  w.floor(0x1a3151);
-  const basket=w.box(0,.6,7,3,1,2,0x62aaff);
-  const stars=[];
-  let score=0;
+/* Neon reflections and glowing destination rings */
+const destinations=[];
+for(const [x,z] of [[-80,-80],[80,-80],[-80,80],[80,80],[0,-105]]){
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.16,12,48),new THREE.MeshStandardMaterial({color:0xffd36b,emissive:0x9a5b12,emissiveIntensity:1.5,metalness:.5}));
+ring.position.set(x,1.4,z);scene.add(ring);destinations.push(ring);
+}
+const skyMoon=new THREE.Mesh(new THREE.SphereGeometry(7,32,24),new THREE.MeshBasicMaterial({color:0xc8d8ff}));
+skyMoon.position.set(-85,85,-160);scene.add(skyMoon);
 
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="starScore">Stars: 0</span><span class="pill">Move left and right to catch stars</span>';
-  root.querySelector("#help").textContent=
-    "Use LEFT and RIGHT arrows or A/D to move your basket.";
-
-  for(let i=0;i<45;i++){
-    const star=new THREE.Mesh(new THREE.IcosahedronGeometry(.35,1),w.mat(0xffe47b,.25,.25));
-    star.position.set(rand(-18,18),rand(3,20),rand(-15,15));
-    w.scene.add(star);
-    stars.push(star);
-  }
-
-  w.camera.position.set(0,15,22);
-  w.camera.lookAt(0,0,0);
-
-  function update(){
-    if(!w.running)return;
-
-    if(w.keys.ArrowLeft||w.keys.KeyA)basket.position.x-=.22;
-    if(w.keys.ArrowRight||w.keys.KeyD)basket.position.x+=.22;
-    basket.position.x=THREE.MathUtils.clamp(basket.position.x,-19,19);
-
-    stars.forEach(s=>{
-      s.position.y-=.09;
-      s.rotation.x+=.04;
-      s.rotation.y+=.05;
-
-      if(s.position.y<.8&&Math.abs(s.position.x-basket.position.x)<2.1&&Math.abs(s.position.z-basket.position.z)<2){
-        score++;
-        s.position.set(rand(-18,18),rand(14,22),rand(-15,15));
-      }else if(s.position.y<0){
-        s.position.set(rand(-18,18),rand(14,22),rand(-15,15));
-      }
-    });
-
-    root.querySelector("#starScore").textContent="Stars: "+score;
-    w.renderer.render(w.scene,w.camera);
-    w.raf=requestAnimationFrame(update);
-  }
-
-  cancelAnimationFrame(w.raf);
-  update();
-  activeCleanup=w.cleanup;
+let angle=0,speed=0,deliveries=0;
+w.camera.position.set(0,6,23);
+w.camera.lookAt(0,1,0);
+root.querySelector("#hud").innerHTML='<span class="pill" id="citySpeed">Speed: 0</span><span class="pill" id="cityDeliveries">Destinations: 0/5</span><span class="pill">NIGHT DRIVE</span>';
+root.querySelector("#help").textContent="W / ↑ accelerate · S / ↓ reverse · A / ← steer left · D / → steer right · SPACE handbrake. Drive through the glowing destination rings.";
+w.start((dt,now)=>{
+const k=w.keys;
+if(k.ArrowUp||k.KeyW)speed=Math.min(32,speed+24*dt);
+else if(k.ArrowDown||k.KeyS)speed=Math.max(-12,speed-22*dt);
+else speed*=Math.pow(.45,dt);
+if(k.Space)speed*=Math.pow(.035,dt);
+const steer=(k.ArrowLeft||k.KeyA?1:0)-(k.ArrowRight||k.KeyD?1:0);
+angle+=steer*dt*(.7+Math.min(Math.abs(speed)/22,1))*(speed<0?-1:1);
+car.position.x+=Math.sin(angle)*speed*dt;
+car.position.z+=Math.cos(angle)*speed*dt;
+car.rotation.y=angle;
+car.position.x=THREE.MathUtils.clamp(car.position.x,-116,116);
+car.position.z=THREE.MathUtils.clamp(car.position.z,-116,116);
+destinations.forEach(r=>{
+r.rotation.z+=dt*.7;
+if(r.visible&&r.position.distanceTo(car.position)<4){
+r.visible=false;deliveries++;
+}
+});
+w.camera.position.lerp(new THREE.Vector3(
+car.position.x-Math.sin(angle)*11,
+car.position.y+5.2,
+car.position.z-Math.cos(angle)*11
+),1-Math.pow(.001,dt));
+w.camera.lookAt(car.position.x,1.1,car.position.z);
+root.querySelector("#citySpeed").textContent="Speed: "+Math.round(Math.abs(speed)*3.6)+" km/h";
+root.querySelector("#cityDeliveries").textContent="Destinations: "+deliveries+"/5";
+if(deliveries===5)root.querySelector("#help").textContent="All five destinations reached! Keep exploring the city.";
+});
+activeCleanup=w.cleanup;
 }
 
-/* SOCCER + HOCKEY */
-function sports3D(root,kind){
-  const w=createWorld(root,{background:kind==="soccer"?0x9bc7e8:0x9dcce8});
-  if(!w)return;
+/* -------------------- ARCANE ARENA -------------------- */
 
-  w.floor(kind==="soccer"?0x267346:0xc7e3f5,55);
-  w.box(0,.1,0,30,.2,20,kind==="soccer"?0x267346:0xb9d9ef);
-  w.box(0,1,-9,.15,2.5,.3,0xffffff);
-  w.box(-5,1,-9,.15,2.5,.3,0xffffff);
-  w.box(5,1,-9,.15,2.5,.3,0xffffff);
-
-  const ball=new THREE.Mesh(
-    kind==="soccer"?new THREE.SphereGeometry(.55,24,18):new THREE.CylinderGeometry(.45,.45,.25,24),
-    w.mat(kind==="soccer"?0xffffff:0x171b22,.35)
-  );
-
-  ball.position.set(0,.6,6);
-  if(kind==="hockey")ball.rotation.x=Math.PI/2;
-  w.scene.add(ball);
-
-  const keeper=w.box(0,1.2,-7,.9,2,.6,0xff6b6b);
-  w.camera.position.set(0,15,22);
-  w.camera.lookAt(0,0,-2);
-
-  let aim=0,power=50,shots=0,goals=0,flight=null;
-
-  root.querySelector("#hud").innerHTML=
-    '<span class="pill" id="sportsScore">Goals: 0 / Shots: 0</span><span class="pill">Aim: ← → · Power: ↑ ↓</span>';
-  root.insertAdjacentHTML("beforeend",'<button id="shoot">SHOOT</button>');
-
-  function shoot(){
-    if(flight)return;
-    shots++;
-    flight={x:ball.position.x,z:ball.position.z,vx:aim/12*.07,vz:-.25-(power/100)*.22};
-  }
-
-  root.querySelector("#shoot").onclick=shoot;
-
-  function kd(e){
-    if(e.code==="ArrowLeft")aim=Math.max(-60,aim-5);
-    if(e.code==="ArrowRight")aim=Math.min(60,aim+5);
-    if(e.code==="ArrowUp")power=Math.min(100,power+5);
-    if(e.code==="ArrowDown")power=Math.max(10,power-5);
-    if(e.code==="Space")shoot();
-  }
-
-  window.addEventListener("keydown",kd);
-
-  function update(){
-    if(!w.running)return;
-
-    if(flight){
-      flight.x+=flight.vx;
-      flight.z+=flight.vz;
-      ball.position.set(flight.x,.6+Math.max(0,Math.sin((6-flight.z)*.2))*2,flight.z);
-
-      if(ball.position.z<-8){
-        if(Math.abs(ball.position.x)<4.7)goals++;
-        flight=null;
-        ball.position.set(0,.6,6);
-        root.querySelector("#sportsScore").textContent="Goals: "+goals+" / Shots: "+shots;
-      }
-    }
-
-    keeper.position.x=Math.sin(performance.now()*.001)*2.5;
-    ball.rotation.y+=.08;
-    w.renderer.render(w.scene,w.camera);
-    w.raf=requestAnimationFrame(update);
-  }
-
-  cancelAnimationFrame(w.raf);
-  update();
-
-  activeCleanup=()=>{
-    window.removeEventListener("keydown",kd);
-    w.cleanup();
-  };
+function startArcane(root){
+const w=createWorld(root,{background:0x100b26,fog:0x100b26});
+if(!w)return;
+w.floor(0x29213e,100);
+const arena=new THREE.Mesh(new THREE.CylinderGeometry(22,22,.7,64),w.mat(0x51416e));
+arena.position.y=-.4;w.scene.add(arena);
+for(let i=0;i<14;i++){
+const a=i/14*Math.PI*2;
+const x=Math.cos(a)*17,z=Math.sin(a)*17;
+w.box(x,3,z,1.3,6,1.3,0x44325f);
+const light=new THREE.PointLight(0x9c67ff,5,12);
+light.position.set(x,5,z);w.scene.add(light);
+}
+const player=makePerson(w,0x65d9ff);
+player.group.position.set(0,0,7);
+const enemies=[];
+for(let i=0;i<6;i++){
+const g=new THREE.Group();
+const body=new THREE.Mesh(new THREE.SphereGeometry(.85,24,18),w.mat(0x493276,.25));
+body.position.y=.9;g.add(body);
+for(const x of [-.3,.3]){
+const eye=new THREE.Mesh(new THREE.SphereGeometry(.12,12,12),w.mat(0xbba5ff,.2));
+eye.position.set(x,1.1,.72);g.add(eye);
+}
+g.position.set(rand(-13,13),0,rand(-12,2));w.scene.add(g);
+enemies.push({group:g,hp:2});
+}
+const bolts=[],particles=[];
+let defeated=0,lastShot=0;
+root.querySelector("#hud").innerHTML='<span class="pill" id="arcScore">Creatures defeated: 0/6</span><span class="pill">MAGIC ARENA</span>';
+root.querySelector("#help").textContent="Move with WASD or arrow keys. Press SPACE or click the 3D scene to cast a magic orb at the nearest shadow creature.";
+function cast(){
+if(performance.now()-lastShot<350)return;
+lastShot=performance.now();
+let target=null,best=Infinity;
+enemies.forEach(e=>{
+if(e.hp>0){const d=e.group.position.distanceTo(player.group.position);if(d<best){best=d;target=e;}}
+});
+if(!target)return;
+const start=player.group.position.clone().add(new THREE.Vector3(0,1.5,0));
+const end=target.group.position.clone().add(new THREE.Vector3(0,1,0));
+const dir=end.sub(start).normalize();
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),w.mat(0xc6a0ff,.15,.3,{emissive:0x8c42ff,emissiveIntensity:2}));
+orb.position.copy(start);w.scene.add(orb);
+bolts.push({orb,target,dir});
+}
+w.renderer.domElement.addEventListener("pointerdown",cast);
+w.start((dt,now)=>{
+const k=w.keys,step=9*dt;
+if(k.ArrowLeft||k.KeyA)player.group.position.x-=step;
+if(k.ArrowRight||k.KeyD)player.group.position.x+=step;
+if(k.ArrowUp||k.KeyW)player.group.position.z-=step;
+if(k.ArrowDown||k.KeyS)player.group.position.z+=step;
+if(k.Space)cast();
+player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-18,18);
+player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-18,18);
+enemies.forEach(e=>{if(e.hp>0){e.group.position.y=.2+Math.sin(now*.003+e.group.position.x)*.3;e.group.rotation.y+=dt*.6;}});
+for(let i=bolts.length-1;i>=0;i--){
+const b=bolts[i];
+b.orb.position.addScaledVector(b.dir,18*dt);
+if(b.orb.position.distanceTo(b.target.group.position.clone().add(new THREE.Vector3(0,1,0)))<1.2){
+b.target.hp--;
+w.scene.remove(b.orb);bolts.splice(i,1);
+if(b.target.hp<=0){
+b.target.group.visible=false;defeated++;
+root.querySelector("#arcScore").textContent="Creatures defeated: "+defeated+"/6";
+for(let j=0;j<16;j++){
+const p=w.sphere(b.target.group.position.x,b.target.group.position.y+1,b.target.group.position.z,.12,choose([0xffba78,0xbda2ff,0x7bdcff]));
+particles.push({mesh:p,life:.7,v:new THREE.Vector3(Math.random()-.5,Math.random(),Math.random()-.5)});
+}
+}
+}
+}
+for(let i=particles.length-1;i>=0;i--){
+const p=particles[i];p.life-=dt;p.mesh.position.addScaledVector(p.v,dt*5);
+if(p.life<=0){w.scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1);}
+}
+w.camera.position.lerp(new THREE.Vector3(player.group.position.x,10,player.group.position.z+15),.06);
+w.camera.lookAt(player.group.position.x,0,player.group.position.z);
+if(defeated===6)root.querySelector("#help").textContent="Arena cleared! You defeated all six shadow creatures.";
+});
+activeCleanup=()=>{w.renderer.domElement.removeEventListener("pointerdown",cast);w.cleanup();};
 }
 
-/* SKRILLION */
-function skrillionGame(root){
-  const prompts=[
-    "Name something you find in a school.",
-    "Name an animal that lives in water.",
-    "Name a food people eat for breakfast.",
-    "Name something found in outer space.",
-    "Name a famous sport.",
-    "Name something that is cold.",
-    "Name a musical instrument.",
-    "Name a type of weather.",
-    "Name something you take on vacation.",
-    "Name a video game genre.",
-    "Name a planet.",
-    "Name something that flies.",
-    "Name a type of dessert.",
-    "Name something in a library.",
-    "Name a thing with wheels.",
-    "Name a board game.",
-    "Name a thing you plug in.",
-    "Name a wild animal.",
-    "Name a color.",
-    "Name something at the beach.",
-    "Name a school subject.",
-    "Name a type of tree.",
-    "Name something made of glass.",
-    "Name a job.",
-    "Name a country.",
-    "Name a thing in a kitchen.",
-    "Name a movie genre.",
-    "Name a type of shoe."
-  ];
+/* -------------------- MEMORY -------------------- */
 
-  const day=Math.floor(Date.now()/86400000);
-  const start=(day*7)%prompts.length;
-  const questions=Array.from({length:7},(_,i)=>prompts[(start+i)%prompts.length]);
-
-  let index=0,answers=[],timer=null,remaining=25;
-
-  const w=createWorld(root,{background:0x14152d});
-  if(!w)return;
-
-  w.floor(0x302e55);
-  for(let i=0;i<12;i++){
-    w.box(rand(-15,15),rand(1,5),rand(-15,15),rand(1,3),rand(2,7),rand(1,3),choose([0x6552a0,0x395c9b,0x4c7e91]));
-  }
-
-  const crystal=w.sphere(0,3,0,1.3,0x9c8aff);
-  w.camera.position.set(0,10,18);
-  w.camera.lookAt(0,1,0);
-
-  root.insertAdjacentHTML("beforeend",`
-    <div class="panel">
-      <p>Seven daily questions · 25 seconds each.</p>
-      <div class="hud">
-        <span class="pill" id="skrRound">Question 1/7</span>
-        <span class="pill" id="skrTime">25 sec</span>
-      </div>
-      <div class="big" id="skrQ"></div>
-      <input class="answer" id="skrA" placeholder="Your answer">
-      <br>
-      <button id="skrSubmit">Lock answer</button>
-      <p id="skrFeedback"></p>
-    </div>`);
-
-  function showQ(){
-    if(index>=7){finish();return;}
-    remaining=25;
-    root.querySelector("#skrQ").textContent=questions[index];
-    root.querySelector("#skrRound").textContent=`Question ${index+1}/7`;
-    root.querySelector("#skrTime").textContent="25 sec";
-    root.querySelector("#skrA").value="";
-    root.querySelector("#skrFeedback").textContent="";
-    clearInterval(timer);
-
-    timer=setInterval(()=>{
-      remaining--;
-      root.querySelector("#skrTime").textContent=remaining+" sec";
-      if(remaining<=0)lock();
-    },1000);
-  }
-
-  function lock(){
-    if(index>=7)return;
-    clearInterval(timer);
-    const val=root.querySelector("#skrA").value.trim();
-    answers.push(val||"(blank)");
-    index++;
-
-    if(index<7){
-      root.querySelector("#skrFeedback").textContent="Locked in!";
-      setTimeout(showQ,650);
-    }else{
-      finish();
-    }
-  }
-
-  function finish(){
-    clearInterval(timer);
-    const filled=answers.filter(x=>x!=="(blank)").length;
-    const tier=filled>=7?"One in a Skrillion":filled>=6?"Deep Nut":filled>=5?"Flare":filled>=4?"Cooler":filled>=3?"Too Whatever":"Bankton";
-
-    root.querySelector(".panel").innerHTML=`
-      <h2>Daily Skrillion complete!</h2>
-      <p>You answered ${filled}/7 questions.</p>
-      <h2 class="big">Tier: ${tier}</h2>
-      <p>Your answers:</p>
-      <ol>${answers.map(a=>`<li>${escapeHTML(a)}</li>`).join("")}</ol>
-      <button id="skrAgain">Play today's questions again</button>`;
-
-    root.querySelector("#skrAgain").onclick=()=>{
-      index=0;
-      answers=[];
-      showQ();
-    };
-  }
-
-  root.querySelector("#skrSubmit").onclick=lock;
-  showQ();
-
-  let raf;
-  function animate(){
-    if(!w.running)return;
-    crystal.rotation.y+=.02;
-    crystal.position.y=3+Math.sin(performance.now()*.001)*.4;
-    w.renderer.render(w.scene,w.camera);
-    raf=requestAnimationFrame(animate);
-  }
-
-  cancelAnimationFrame(w.raf);
-  animate();
-
-  activeCleanup=()=>{
-    clearInterval(timer);
-    cancelAnimationFrame(raf);
-    w.cleanup();
-  };
+function startMemory(root){
+const w=createWorld(root,{background:0x111a36});
+if(!w)return;
+w.floor(0x273451);
+const colors=[0xff526b,0x42d88a,0x438dff,0xffd34f];
+const blocks=colors.map((c,i)=>w.box((i-1.5)*3,1,0,2,2,2,c));
+w.camera.position.set(0,9,13);w.camera.lookAt(0,1,0);
+root.querySelector("#hud").innerHTML='<span class="pill" id="memLevel">Level: 0</span><span class="pill" id="memStatus">Press Start</span>';
+root.insertAdjacentHTML("beforeend",'<button id="memStart">Start / next round</button><div id="memButtons" class="control-row"></div>');
+const buttons=root.querySelector("#memButtons");
+colors.forEach((c,i)=>{
+const b=document.createElement("button");
+b.textContent=["RED","GREEN","BLUE","YELLOW"][i];
+b.style.background="#"+c.toString(16);
+b.onclick=()=>pick(i);
+buttons.appendChild(b);
+});
+let seq=[],pos=0,locked=true,timers=[],level=0,roundPlaying=false;
+function flash(i){
+blocks[i].scale.set(1.3,1.3,1.3);
+blocks[i].material.emissive.setHex(colors[i]);
+setTimeout(()=>{blocks[i].scale.set(1,1,1);blocks[i].material.emissive.setHex(0);},300);
+}
+function play(){
+locked=true;pos=0;roundPlaying=true;
+root.querySelector("#memStatus").textContent="Watch the sequence";
+seq.forEach((n,i)=>timers.push(setTimeout(()=>flash(n),600+i*650)));
+timers.push(setTimeout(()=>{
+locked=false;roundPlaying=false;
+root.querySelector("#memStatus").textContent="Your turn!";
+},600+seq.length*650));
+}
+function pick(i){
+if(locked)return;
+flash(i);
+if(i!==seq[pos]){
+locked=true;seq=[];root.querySelector("#memStatus").textContent="Game over. Press Start to try again.";
+return;
+}
+pos++;
+if(pos===seq.length){
+locked=true;root.querySelector("#memStatus").textContent="Correct! Press next round.";
+}
+}
+root.querySelector("#memStart").onclick=()=>{
+if(seq.length===0)level=0;
+if(roundPlaying)return;
+seq.push(rand(0,3));level=seq.length;
+root.querySelector("#memLevel").textContent="Level: "+level;
+play();
+};
+w.start((dt,now)=>{
+blocks.forEach((b,i)=>{b.rotation.y+=dt*.45;b.position.y=1+Math.sin(now*.001+i)*.12;});
+});
+activeCleanup=()=>{timers.forEach(clearTimeout);w.cleanup();};
 }
 
+/* -------------------- STAR CATCHER -------------------- */
+
+function startStars(root){
+const w=createWorld(root,{background:0x09162c});
+if(!w)return;
+w.floor(0x1a3151);
+const basket=w.box(0,.6,7,3,1,2,0x62aaff);
+const stars=[];
+for(let i=0;i<35;i++){
+const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.35,1),w.mat(0xffe47b,.25,.25,{emissive:0x75500c,emissiveIntensity:.6}));
+s.position.set(rand(-18,18),rand(3,20),rand(-15,15));w.scene.add(s);stars.push(s);
+}
+let score=0;
+w.camera.position.set(0,15,22);w.camera.lookAt(0,0,0);
+root.querySelector("#hud").innerHTML='<span class="pill" id="starScore">Stars: 0</span>';
+root.querySelector("#help").textContent="Use LEFT and RIGHT or A and D to move the basket. Catch the falling stars.";
+w.start((dt,now)=>{
+if(w.keys.ArrowLeft||w.keys.KeyA)basket.position.x-=14*dt;
+if(w.keys.ArrowRight||w.keys.KeyD)basket.position.x+=14*dt;
+basket.position.x=THREE.MathUtils.clamp(basket.position.x,-19,19);
+stars.forEach(s=>{
+s.position.y-=9*dt;s.rotation.x+=dt;s.rotation.y+=dt;
+if(s.position.y<1.2&&Math.abs(s.position.x-basket.position.x)<2.1&&Math.abs(s.position.z-basket.position.z)<2){
+score++;s.position.set(rand(-18,18),rand(14,22),rand(-15,15));
+}else if(s.position.y<0)s.position.set(rand(-18,18),rand(14,22),rand(-15,15));
+});
+root.querySelector("#starScore").textContent="Stars: "+score;
+});
+activeCleanup=w.cleanup;
+}
+
+/* -------------------- SOCCER + HOCKEY -------------------- */
+
+function startSports(root,kind){
+const soccer=kind==="soccer";
+const w=createWorld(root,{background:0x9bc7e8});
+if(!w)return;
+w.floor(soccer?0x267346:0xb9d9ef,55);
+w.box(0,.1,0,30,.2,20,soccer?0x267346:0xb9d9ef);
+const lineMat=w.mat(0xffffff);
+function line(x,z,sx,sz){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.025,sz),lineMat);m.position.set(x,.23,z);w.scene.add(m);}
+line(0,0,.12,20);line(0,-9,10,.12);line(-5,-9,.12,3);line(5,-9,.12,3);
+const goalMat=w.mat(0xffffff,.3,.6);
+w.box(0,1.4,-9,10,.15,.18,0xffffff);
+w.box(-5,1.4,-9,.15,2.8,.18,0xffffff);
+w.box(5,1.4,-9,.15,2.8,.18,0xffffff);
+const ball=new THREE.Mesh(soccer?new THREE.SphereGeometry(.55,24,18):new THREE.CylinderGeometry(.45,.45,.25,24),w.mat(soccer?0xffffff:0x171b22,.35));
+ball.position.set(0,.6,6);if(!soccer)ball.rotation.x=Math.PI/2;w.scene.add(ball);
+const keeper=w.box(0,1.2,-7,.9,2,.6,0xff6b6b);
+let aim=0,power=55,shots=0,goals=0,flight=null;
+root.querySelector("#hud").innerHTML='<span class="pill" id="sportsScore">Goals: 0 / Shots: 0</span><span class="pill" id="sportsAim">Aim: 0 · Power: 55</span>';
+root.insertAdjacentHTML("beforeend",'<button id="shoot">SHOOT</button>');
+function updateHud(){root.querySelector("#sportsAim").textContent="Aim: "+aim+" · Power: "+power;}
+function shoot(){
+if(flight)return;
+shots++;
+flight={x:ball.position.x,z:ball.position.z,vx:aim*.0035,vz:-(.23+power*.003)};
+}
+root.querySelector("#shoot").onclick=shoot;
+root.querySelector("#shoot").addEventListener("keydown",e=>{if(e.code==="Space")shoot();});
+w.start((dt,now)=>{
+const k=w.keys;
+if(k.ArrowLeft||k.KeyA)aim=Math.max(-65,aim-65*dt);
+if(k.ArrowRight||k.KeyD)aim=Math.min(65,aim+65*dt);
+if(k.ArrowUp||k.KeyW)power=Math.min(100,power+45*dt);
+if(k.ArrowDown||k.KeyS)power=Math.max(10,power-45*dt);
+if(k.Space)shoot();
+if(flight){
+flight.x+=flight.vx*60*dt;flight.z+=flight.vz*60*dt;
+ball.position.set(flight.x,.6+Math.max(0,Math.sin((6-flight.z)*.2))*2,flight.z);
+if(ball.position.z<-8){
+if(Math.abs(ball.position.x)<4.7)goals++;
+flight=null;ball.position.set(0,.6,6);
+root.querySelector("#sportsScore").textContent="Goals: "+goals+" / Shots: "+shots;
+}
+}
+keeper.position.x=Math.sin(now*.001)*2.5;
+ball.rotation.y+=dt*2;
+updateHud();
+});
+activeCleanup=w.cleanup;
+}
+
+/* -------------------- SKRILLION -------------------- */
+
+function startSkrillion(root){
+const prompts=[
+"Name something you find in a school.","Name an animal that lives in water.",
+"Name a food people eat for breakfast.","Name something found in outer space.",
+"Name a famous sport.","Name something that is cold.","Name a musical instrument.",
+"Name a type of weather.","Name something you take on vacation.",
+"Name a video game genre.","Name a planet.","Name something that flies.",
+"Name a type of dessert.","Name something in a library.","Name a thing with wheels.",
+"Name a board game.","Name a thing you plug in.","Name a wild animal.",
+"Name a color.","Name something at the beach.","Name a school subject.",
+"Name a type of tree.","Name something made of glass.","Name a job.",
+"Name a country.","Name a thing in a kitchen.","Name a movie genre.",
+"Name a type of shoe."
+];
+const day=Math.floor(Date.now()/86400000),start=(day*7)%prompts.length;
+const questions=Array.from({length:7},(_,i)=>prompts[(start+i)%prompts.length]);
+let index=0,answers=[],timer=null,remaining=25,finished=false;
+const w=createWorld(root,{background:0x14152d});
+if(!w)return;
+w.floor(0x302e55);
+for(let i=0;i<18;i++){
+w.box(rand(-17,17),rand(1,5),rand(-17,17),rand(1,3),rand(2,7),rand(1,3),choose([0x6552a0,0x395c9b,0x4c7e91]));
+}
+const crystal=w.sphere(0,3,0,1.3,0x9c8aff);
+w.camera.position.set(0,10,18);w.camera.lookAt(0,1,0);
+root.insertAdjacentHTML("beforeend",`
+<div class="panel">
+<p>Seven daily questions · 25 seconds each.</p>
+<div class="hud"><span class="pill" id="skrRound">Question 1/7</span><span class="pill" id="skrTime">25 sec</span></div>
+<div class="big" id="skrQ"></div>
+<input class="answer" id="skrA" placeholder="Your answer">
+<br><button id="skrSubmit">Lock answer</button>
+<p id="skrFeedback"></p>
+</div>`);
+function showQ(){
+if(index>=7){finish();return;}
+remaining=25;
+root.querySelector("#skrQ").textContent=questions[index];
+root.querySelector("#skrRound").textContent=`Question ${index+1}/7`;
+root.querySelector("#skrTime").textContent="25 sec";
+root.querySelector("#skrA").value="";
+root.querySelector("#skrFeedback").textContent="";
+clearInterval(timer);
+timer=setInterval(()=>{
+remaining--;
+root.querySelector("#skrTime").textContent=remaining+" sec";
+if(remaining<=0)lock();
+},1000);
+}
+function lock(){
+if(finished||index>=7)return;
+clearInterval(timer);
+const val=root.querySelector("#skrA").value.trim();
+answers.push(val||"(blank)");
+index++;
+if(index<7){
+root.querySelector("#skrFeedback").textContent="Locked in!";
+setTimeout(showQ,450);
+}else finish();
+}
 function escapeHTML(s){
-  return s.replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function finish(){
+finished=true;clearInterval(timer);
+const filled=answers.filter(x=>x!=="(blank)").length;
+const tier=filled>=7?"One in a Skrillion":filled>=6?"Deep Nut":filled>=5?"Flare":filled>=4?"Cooler":filled>=3?"Too Whatever":"Bankton";
+root.querySelector(".panel").innerHTML=`
+<h2>Daily Skrillion complete!</h2>
+<p>You answered ${filled}/7 questions.</p>
+<h2 class="big">Tier: ${tier}</h2>
+<p>Your answers:</p>
+<ol>${answers.map(a=>`<li>${escapeHTML(a)}</li>`).join("")}</ol>
+<button id="skrAgain">Play today's questions again</button>`;
+root.querySelector("#skrAgain").onclick=()=>{
+index=0;answers=[];finished=false;showQ();
+};
+}
+root.querySelector("#skrSubmit").onclick=lock;
+root.querySelector("#skrA").addEventListener("keydown",e=>{if(e.key==="Enter")lock();});
+showQ();
+w.start((dt,now)=>{
+crystal.rotation.y+=dt;
+crystal.position.y=3+Math.sin(now*.001)*.4;
+});
+activeCleanup=()=>{clearInterval(timer);w.cleanup();};
 }
 
-/* SEARCH */
+/* -------------------- SEARCH + STARTUP -------------------- */
+
 document.getElementById("search").addEventListener("input",function(){
-  const q=this.value.trim().toLowerCase();
-
-  if(q==="secret99"){
-    openGames();
-    return;
-  }
-
-  if(!q){
-    buildGrades();
-    return;
-  }
-
-  show("home");
-  const el=document.getElementById("grades");
-  el.innerHTML="";
-
-  for(let g=3;g<=12;g++){
-    const matches=curriculum[g].filter(t=>t[0].toLowerCase().includes(q));
-
-    if(("grade "+g).includes(q)||String(g)===q||matches.length){
-      const d=document.createElement("div");
-      d.className="card";
-      d.innerHTML=`<h3>Grade ${g}</h3><p>${matches.length?matches.map(t=>t[0]).join(", "):"Explore this grade"}</p>`;
-      d.onclick=()=>selectGrade(g);
-      el.appendChild(d);
-    }
-  }
-
-  if(!el.children.length){
-    el.innerHTML="<p class='small'>No matching grades or topics found.</p>";
-  }
+const q=this.value.trim().toLowerCase();
+if(q==="secret99"){
+openSecretGames();
+return;
+}
+if(!q){buildGrades();return;}
+show("home");
+const el=document.getElementById("grades");
+el.innerHTML="";
+for(let g=3;g<=12;g++){
+const matches=curriculum[g].filter(t=>t[0].toLowerCase().includes(q));
+if(("grade "+g).includes(q)||String(g)===q||matches.length){
+const d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<h3>Grade ${g}</h3><p>${matches.length?matches.map(t=>t[0]).join(", "):"Explore this grade"}</p>`;
+d.onclick=()=>selectGrade(g);
+el.appendChild(d);
+}
+}
+if(!el.children.length)el.innerHTML="<p class='small'>No matching grades or topics found.</p>";
 });
-
-/* Start the site even if the 3D engine is still loading. */
 buildGrades();
-
-window.threeReady.then(loaded=>{
-  if(!loaded){
-    console.warn("Three.js could not be loaded from any of the available CDNs.");
-  }else{
-    console.log("Three.js loaded successfully.");
-  }
-});
 </script>
 </body>
 </html>
