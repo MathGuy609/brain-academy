@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Brain Academy</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #101522;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 35px;
+}
+
+header {
+  text-align: center;
+  padding: 35px;
+}
+
+h1 {
+  font-size: 45px;
+  color: #67a8ff;
+}
+
+header p { color: #aab5c9; }
+
+.search {
+  display: block;
+  margin: 25px auto;
+  padding: 14px;
+  width: 90%;
+  max-width: 450px;
+  border-radius: 10px;
+  border: 1px solid #39445b;
+  background: #202b40;
+  color: white;
+  font-size: 16px;
+}
+
+h2 { margin-top: 35px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: #202b40;
+  padding: 25px;
+  border-radius: 15px;
+  border: 1px solid #34415a;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  background: #293955;
+}
+
+.card h3 { color: #80b5ff; }
+
+.activity {
+  display: none;
+  background: #202b40;
+  padding: 25px;
+  margin-top: 30px;
+  border-radius: 15px;
+}
+
+button {
+  background: #438bfa;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+input {
+  background: #101522;
+  color: white;
+  padding: 12px;
+  border: 1px solid #52617a;
+  border-radius: 8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧠 Brain Academy</h1>
+  <p>Challenge your brain. Test your skills.</p>
+  <input class="search" id="search"
+  placeholder="Search activities..."
+  oninput="searchCards()">
+</header>
+
+<h2>Explore Activities</h2>
+
+<div class="grid" id="grid">
+
+<div class="card" onclick="openMath()">
+  <h3>➗ Math Problems</h3>
+  <p>Test your mathematical skills.</p>
+</div>
+
+<div class="card" onclick="showActivity('logic')">
+  <h3>🧩 Logic Challenges</h3>
+  <p>Put your brain to the test.</p>
+</div>
+
+<div class="card" onclick="showActivity('numbers')">
+  <h3>🔢 Number Puzzles</h3>
+  <p>Explore number patterns.</p>
+</div>
+
+<div class="card" onclick="showActivity('science')">
+  <h3>🔬 Science Trivia</h3>
+  <p>Test your science knowledge.</p>
+</div>
+
+</div>
+
+<div class="activity" id="math">
+  <h2>➗ Math Problems</h2>
+  <p id="question"></p>
+  <input id="answer" type="number" placeholder="Your answer">
+  <button onclick="checkAnswer()">Submit</button>
+  <button onclick="newQuestion()">Next question</button>
+  <p id="result"></p>
+  <p id="score">Score: 0</p>
+</div>
+
+<div class="activity" id="other">
+  <h2 id="otherTitle"></h2>
+  <p id="otherDescription"></p>
+</div>
+
+<script>
+let correctAnswer = 0;
+let score = 0;
+
+function openMath() {
+  document.getElementById("math").style.display = "block";
+  document.getElementById("other").style.display = "none";
+  newQuestion();
+  document.getElementById("math").scrollIntoView();
+}
+
+function newQuestion() {
+  let a = Math.floor(Math.random() * 20) + 1;
+  let b = Math.floor(Math.random() * 12) + 1;
+  let operation = Math.floor(Math.random() * 3);
+
+  if (operation === 0) {
+    correctAnswer = a + b;
+    document.getElementById("question").innerText = a + " + " + b + " = ?";
+  } else if (operation === 1) {
+    correctAnswer = a * b;
+    document.getElementById("question").innerText = a + " × " + b + " = ?";
+  } else {
+    correctAnswer = a;
+    document.getElementById("question").innerText = (a * b) + " ÷ " + b + " = ?";
+  }
+
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
+}
+
+function checkAnswer() {
+  let answer = document.getElementById("answer").value;
+
+  if (answer === "") return;
+
+  if (Number(answer) === correctAnswer) {
+    document.getElementById("result").innerText = "Correct! 🎉";
+    score++;
+  } else {
+    document.getElementById("result").innerText = "Not quite! Try again.";
+  }
+
+  document.getElementById("score").innerText = "Score: " + score;
+}
+
+function showActivity(type) {
+  let titles = {
+    logic: "🧩 Logic Challenges",
+    numbers: "🔢 Number Puzzles",
+    science: "🔬 Science Trivia"
+  };
+
+  let descriptions = {
+    logic: "More logic challenges coming soon!",
+    numbers: "More number puzzles coming soon!",
+    science: "More science activities coming soon!"
+  };
+
+  document.getElementById("math").style.display = "none";
+  document.getElementById("other").style.display = "block";
+  document.getElementById("otherTitle").innerText = titles[type];
+  document.getElementById("otherDescription").innerText = descriptions[type];
+  document.getElementById("other").scrollIntoView();
+}
+
+function searchCards() {
+  let query = document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display = card.innerText.toLowerCase().includes(query)
+      ? "" : "none";
+  });
+}
+</script>
+
+</body>
+</html>
