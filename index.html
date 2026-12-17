@@ -1,221 +1,351 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Academy</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  background: #101522;
-  color: white;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 35px;
-}
-
-header {
-  text-align: center;
-  padding: 35px;
-}
-
-h1 {
-  font-size: 45px;
-  color: #67a8ff;
-}
-
-header p { color: #aab5c9; }
-
-.search {
-  display: block;
-  margin: 25px auto;
-  padding: 14px;
-  width: 90%;
-  max-width: 450px;
-  border-radius: 10px;
-  border: 1px solid #39445b;
-  background: #202b40;
-  color: white;
-  font-size: 16px;
-}
-
-h2 { margin-top: 35px; }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 18px;
-}
-
-.card {
-  background: #202b40;
-  padding: 25px;
-  border-radius: 15px;
-  border: 1px solid #34415a;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  background: #293955;
-}
-
-.card h3 { color: #80b5ff; }
-
-.activity {
-  display: none;
-  background: #202b40;
-  padding: 25px;
-  margin-top: 30px;
-  border-radius: 15px;
-}
-
-button {
-  background: #438bfa;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px 20px;
-  cursor: pointer;
-  margin: 5px;
-}
-
-input {
-  background: #101522;
-  color: white;
-  padding: 12px;
-  border: 1px solid #52617a;
-  border-radius: 8px;
-}
-
+*{box-sizing:border-box}
+body{margin:0;background:#101321;color:#f4f5ff;font-family:Arial,sans-serif}
+header{padding:28px 7%;background:#191e32;border-bottom:1px solid #303650}
+h1{margin:0;color:#8b9cff;font-size:34px}
+header p{color:#aeb5d0;margin-bottom:0}
+main{max-width:1100px;margin:auto;padding:30px 22px}
+.search{width:100%;padding:16px;border-radius:12px;border:1px solid #424b70;background:#1c2238;color:white;font-size:16px;margin-bottom:22px}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;font-weight:bold;background:#7185ff;color:white}
+button:hover{filter:brightness(1.15)}
+.back{background:#343c5b;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#1c2238;border:1px solid #303957;border-radius:15px;padding:22px;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:#8293ff}
+.card h3{margin-top:0;color:#a9b5ff}
+.card p{color:#aeb5d0}
+.hidden{display:none!important}
+.panel{background:#1c2238;border:1px solid #303957;padding:25px;border-radius:16px;margin-top:18px}
+.big{font-size:28px;font-weight:bold;margin:24px 0}
+.answer{padding:13px;background:#101321;border:1px solid #495477;border-radius:9px;color:white;font-size:18px;width:100%;max-width:350px}
+.feedback{font-weight:bold;margin-top:15px;min-height:25px}
+.small{color:#aeb5d0}
+.topic{background:#252d49}
+footer{text-align:center;padding:30px;color:#777f9e}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>🧠 Brain Academy</h1>
-  <p>Challenge your brain. Test your skills.</p>
-  <input class="search" id="search"
-  placeholder="Search activities..."
-  oninput="searchCards()">
+<h1>🧠 Brain Academy</h1>
+<p>Learn. Practice. Improve.</p>
 </header>
 
-<h2>Explore Activities</h2>
+<main>
+<input class="search" id="search" placeholder="Search grades and topics...">
 
-<div class="grid" id="grid">
-
-<div class="card" onclick="openMath()">
-  <h3>➗ Math Problems</h3>
-  <p>Test your mathematical skills.</p>
+<div id="home">
+<h2>Choose your grade</h2>
+<p class="small">Select a grade to explore its math topics.</p>
+<div class="grid" id="grades"></div>
+<div class="panel">
+<h2>🎮 Games & Brain Breaks</h2>
+<p>Take a break and challenge your brain with some mini-games.</p>
+<button onclick="openGames()">Play Games</button>
+</div>
 </div>
 
-<div class="card" onclick="showActivity('logic')">
-  <h3>🧩 Logic Challenges</h3>
-  <p>Put your brain to the test.</p>
+<div id="topicsPage" class="hidden">
+<button class="back" onclick="goHome()">← Back to grades</button>
+<h2 id="gradeTitle"></h2>
+<p class="small">Choose a topic to start practicing.</p>
+<div class="grid" id="topics"></div>
 </div>
 
-<div class="card" onclick="showActivity('numbers')">
-  <h3>🔢 Number Puzzles</h3>
-  <p>Explore number patterns.</p>
+<div id="practicePage" class="hidden">
+<button class="back" onclick="openTopics()">← Back to topics</button>
+<h2 id="topicTitle"></h2>
+<div class="panel">
+<p class="small">Your score: <span id="score">0</span></p>
+<div class="big" id="question">Loading...</div>
+<input class="answer" id="answer" placeholder="Type your answer">
+<br><br>
+<button onclick="checkAnswer()">Check answer</button>
+<button onclick="newQuestion()" style="background:#414b70">New question</button>
+<div class="feedback" id="feedback"></div>
+</div>
 </div>
 
-<div class="card" onclick="showActivity('science')">
-  <h3>🔬 Science Trivia</h3>
-  <p>Test your science knowledge.</p>
+<div id="gamesPage" class="hidden">
+<button class="back" onclick="goHome()">← Back home</button>
+<h2>🎮 Games & Brain Breaks</h2>
+<div class="grid">
+<div class="card">
+<h3>⚡ Number Sprint</h3>
+<p>Answer as many math questions as you can.</p>
+<button onclick="startGame()">Start game</button>
 </div>
-
+<div class="card">
+<h3>🧩 Number Challenge</h3>
+<p>Test your number skills with a quick challenge.</p>
+<button onclick="startChallenge()">Start challenge</button>
 </div>
-
-<div class="activity" id="math">
-  <h2>➗ Math Problems</h2>
-  <p id="question"></p>
-  <input id="answer" type="number" placeholder="Your answer">
-  <button onclick="checkAnswer()">Submit</button>
-  <button onclick="newQuestion()">Next question</button>
-  <p id="result"></p>
-  <p id="score">Score: 0</p>
 </div>
-
-<div class="activity" id="other">
-  <h2 id="otherTitle"></h2>
-  <p id="otherDescription"></p>
+<div class="panel hidden" id="gamePanel">
+<p class="small" id="gameScore">Score: 0</p>
+<div class="big" id="gameQuestion"></div>
+<input class="answer" id="gameAnswer" placeholder="Your answer">
+<br><br>
+<button onclick="checkGame()">Submit</button>
+<button onclick="nextGameQuestion()" style="background:#414b70">Skip</button>
+<div class="feedback" id="gameFeedback"></div>
 </div>
+</div>
+</main>
+<footer>Brain Academy · Keep your brain growing.</footer>
 
 <script>
-let correctAnswer = 0;
-let score = 0;
+const curriculum = {
+3:[
+["Multiplication","arithmetic"],["Division","arithmetic"],["Fractions","fractions"],
+["Area and Perimeter","geometry"],["Rounding","rounding"],["Time and Measurement","measurement"]
+],
+4:[
+["Multi-digit Multiplication","arithmetic"],["Long Division","arithmetic"],["Equivalent Fractions","fractions"],
+["Decimals","decimals"],["Angles","geometry"],["Factors and Multiples","arithmetic"]
+],
+5:[
+["Adding and Subtracting Fractions","fractions"],["Multiplying Fractions","fractions"],
+["Decimals","decimals"],["Volume","geometry"],["Coordinate Plane","coordinates"],["Order of Operations","expressions"]
+],
+6:[
+["Ratios","ratios"],["Rates","ratios"],["Fractions and Decimals","fractions"],
+["Negative Numbers","integers"],["Expressions","expressions"],["Area and Surface Area","geometry"],
+["Statistics","statistics"]
+],
+7:[
+["Proportional Relationships","ratios"],["Percentages","percent"],["Rational Numbers","integers"],
+["Expressions and Equations","equations"],["Inequalities","equations"],["Circles","geometry"],
+["Probability","probability"]
+],
+8:[
+["Linear Equations","equations"],["Functions","functions"],["Exponents","exponents"],
+["Scientific Notation","exponents"],["Pythagorean Theorem","geometry"],["Transformations","geometry"],
+["Systems of Equations","systems"]
+],
+9:[
+["Algebra","equations"],["Linear Functions","functions"],["Systems of Equations","systems"],
+["Polynomials","expressions"],["Quadratics","quadratics"],["Geometry","geometry"]
+],
+10:[
+["Quadratic Equations","quadratics"],["Exponential Functions","exponents"],
+["Polynomials","expressions"],["Similarity","geometry"],["Trigonometry","trig"],
+["Statistics","statistics"]
+],
+11:[
+["Advanced Algebra","equations"],["Rational Functions","functions"],["Logarithms","logs"],
+["Trigonometry","trig"],["Sequences and Series","sequences"],["Probability","probability"]
+],
+12:[
+["Precalculus","functions"],["Calculus: Limits","calculus"],["Derivatives","calculus"],
+["Integrals","calculus"],["Advanced Trigonometry","trig"],["Statistics","statistics"]
+]
+};
 
-function openMath() {
-  document.getElementById("math").style.display = "block";
-  document.getElementById("other").style.display = "none";
-  newQuestion();
-  document.getElementById("math").scrollIntoView();
+let currentGrade=3,currentTopic="",currentType="arithmetic";
+let score=0,correctAnswer=0,gameScore=0,gameMode="sprint",gameAnswer=0;
+
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+const choose=a=>a[rand(0,a.length-1)];
+
+function show(id){
+["home","topicsPage","practicePage","gamesPage"].forEach(x=>
+document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.getElementById("search").value="";
 }
 
-function newQuestion() {
-  let a = Math.floor(Math.random() * 20) + 1;
-  let b = Math.floor(Math.random() * 12) + 1;
-  let operation = Math.floor(Math.random() * 3);
-
-  if (operation === 0) {
-    correctAnswer = a + b;
-    document.getElementById("question").innerText = a + " + " + b + " = ?";
-  } else if (operation === 1) {
-    correctAnswer = a * b;
-    document.getElementById("question").innerText = a + " × " + b + " = ?";
-  } else {
-    correctAnswer = a;
-    document.getElementById("question").innerText = (a * b) + " ÷ " + b + " = ?";
-  }
-
-  document.getElementById("answer").value = "";
-  document.getElementById("result").innerText = "";
+function goHome(){show("home");}
+function openTopics(){
+show("topicsPage");
+document.getElementById("gradeTitle").textContent="Grade "+currentGrade+" Topics";
 }
 
-function checkAnswer() {
-  let answer = document.getElementById("answer").value;
-
-  if (answer === "") return;
-
-  if (Number(answer) === correctAnswer) {
-    document.getElementById("result").innerText = "Correct! 🎉";
-    score++;
-  } else {
-    document.getElementById("result").innerText = "Not quite! Try again.";
-  }
-
-  document.getElementById("score").innerText = "Score: " + score;
+function buildGrades(){
+const el=document.getElementById("grades");
+el.innerHTML="";
+for(let g=3;g<=12;g++){
+let d=document.createElement("div");
+d.className="card";
+d.innerHTML="<h3>Grade "+g+"</h3><p>Explore Grade "+g+" math topics.</p>";
+d.onclick=()=>selectGrade(g);
+el.appendChild(d);
+}
 }
 
-function showActivity(type) {
-  let titles = {
-    logic: "🧩 Logic Challenges",
-    numbers: "🔢 Number Puzzles",
-    science: "🔬 Science Trivia"
-  };
-
-  let descriptions = {
-    logic: "More logic challenges coming soon!",
-    numbers: "More number puzzles coming soon!",
-    science: "More science activities coming soon!"
-  };
-
-  document.getElementById("math").style.display = "none";
-  document.getElementById("other").style.display = "block";
-  document.getElementById("otherTitle").innerText = titles[type];
-  document.getElementById("otherDescription").innerText = descriptions[type];
-  document.getElementById("other").scrollIntoView();
+function selectGrade(g){
+currentGrade=g;
+openTopics();
+const el=document.getElementById("topics");
+el.innerHTML="";
+curriculum[g].forEach(([name,type])=>{
+let d=document.createElement("div");
+d.className="card topic";
+d.innerHTML="<h3>"+name+"</h3><p>Practice "+name.toLowerCase()+".</p>";
+d.onclick=()=>selectTopic(name,type);
+el.appendChild(d);
+});
 }
 
-function searchCards() {
-  let query = document.getElementById("search").value.toLowerCase();
-  document.querySelectorAll(".card").forEach(card => {
-    card.style.display = card.innerText.toLowerCase().includes(query)
-      ? "" : "none";
-  });
+function selectTopic(name,type){
+currentTopic=name;
+currentType=type;
+score=0;
+document.getElementById("topicTitle").textContent=name;
+document.getElementById("score").textContent=score;
+show("practicePage");
+newQuestion();
 }
+
+function makeQuestion(type){
+let a=rand(2,15),b=rand(2,12),c=rand(2,10);
+switch(type){
+case "arithmetic":
+return choose([
+[`${a} × ${b} = ?`,a*b],
+[`${a*b} ÷ ${b} = ?`,a],
+[`${a*3} + ${b*4} = ?`,a*3+b*4]
+]);
+case "fractions":
+return choose([
+[`What is 1/${b} + 1/${b}?`,2],
+[`What is ${a}/10 + ${b}/10?`,a+b],
+[`What is ${a}/10 × 2?`,a*2]
+]);
+case "decimals":
+return [`${a/10} + ${b/10} = ?`,(a+b)/10];
+case "ratios":
+return [`A recipe uses ${a} cups of flour for every ${b} cups of water. How many cups of flour for ${b*2} cups of water?`,a*2];
+case "percent":
+return [`What is 10% of ${a*10}?`,a];
+case "integers":
+return [`${a} - ${b*2} = ?`,a-b*2];
+case "expressions":
+return [`If x = ${a}, what is 2x + ${b}?`,2*a+b];
+case "equations":
+return [`Solve: x + ${a} = ${a+b}. What is x?`,b];
+case "geometry":
+return choose([
+[`A rectangle is ${a} units long and ${b} units wide. What is its area?`,a*b],
+[`A square has sides of ${a}. What is its perimeter?`,a*4]
+]);
+case "rounding":
+return [`Round ${a*100+b*7} to the nearest hundred.`,Math.round((a*100+b*7)/100)*100];
+case "measurement":
+return [`How many inches are in ${a} feet?`,a*12];
+case "coordinates":
+return [`What is the x-coordinate of the point (${a}, ${b})?`,a];
+case "statistics":
+return [`What is the mean of ${a}, ${b}, and ${c}?`,(a+b+c)/3];
+case "probability":
+return [`A bag has ${a} red balls and ${b} blue balls. How many balls are there in total?`,a+b];
+case "exponents":
+return [`What is ${a%5+2} squared?`,(a%5+2)**2];
+case "functions":
+return [`If f(x) = 2x + ${b}, what is f(${a})?`,2*a+b];
+case "systems":
+return [`If x + y = ${a+b} and x = ${a}, what is y?`,b];
+case "quadratics":
+return [`Solve x² = ${a*a}. Give the positive solution.`,a];
+case "trig":
+return [`In a right triangle, opposite = ${a} and hypotenuse = ${a*2}. What is sin(angle)?`,0.5];
+case "logs":
+return [`What is log₁₀(100)?`,2];
+case "sequences":
+return [`What comes next: ${a}, ${a+3}, ${a+6}, ${a+9}, ___?`,a+12];
+case "calculus":
+return [`If f(x) = x², what is its derivative at x = ${a}?`,2*a];
+default:
+return [`${a} + ${b} = ?`,a+b];
+}
+}
+
+function newQuestion(){
+let q=makeQuestion(currentType);
+document.getElementById("question").textContent=q[0];
+correctAnswer=q[1];
+document.getElementById("answer").value="";
+document.getElementById("feedback").textContent="";
+}
+
+function checkAnswer(){
+let val=document.getElementById("answer").value.trim();
+if(val===""){document.getElementById("feedback").textContent="Enter an answer first.";return;}
+if(Math.abs(Number(val)-Number(correctAnswer))<0.0001){
+score++;
+document.getElementById("feedback").textContent="✅ Correct! Great job.";
+}else{
+document.getElementById("feedback").textContent="❌ Not quite. Try another question!";
+}
+document.getElementById("score").textContent=score;
+}
+
+function openGames(){show("gamesPage");}
+
+function startGame(){
+gameMode="sprint";gameScore=0;startGameQuestion();
+}
+function startChallenge(){
+gameMode="challenge";gameScore=0;startGameQuestion();
+}
+function startGameQuestion(){
+document.getElementById("gamePanel").classList.remove("hidden");
+nextGameQuestion();
+}
+function nextGameQuestion(){
+let a=rand(2,20),b=rand(2,15);
+if(gameMode==="sprint"){
+let q=choose([[`${a} + ${b} = ?`,a+b],[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a]]);
+document.getElementById("gameQuestion").textContent=q[0];
+gameAnswer=q[1];
+}else{
+let q=choose([[`What number is 5 more than ${a*3}?`,a*3+5],
+[`What is ${a} × ${b}?`,a*b],
+[`What is half of ${a*2}?`,a]]);
+document.getElementById("gameQuestion").textContent=q[0];
+gameAnswer=q[1];
+}
+document.getElementById("gameAnswer").value="";
+document.getElementById("gameFeedback").textContent="";
+document.getElementById("gameScore").textContent="Score: "+gameScore;
+}
+function checkGame(){
+let v=document.getElementById("gameAnswer").value.trim();
+if(v==="")return;
+if(Math.abs(Number(v)-Number(gameAnswer))<0.0001){
+gameScore++;
+document.getElementById("gameFeedback").textContent="✅ Correct!";
+}else{
+document.getElementById("gameFeedback").textContent="❌ The answer was "+gameAnswer+".";
+}
+document.getElementById("gameScore").textContent="Score: "+gameScore;
+}
+
+document.getElementById("search").addEventListener("input",function(){
+let q=this.value.toLowerCase().trim();
+if(!q){buildGrades();return;}
+show("home");
+const el=document.getElementById("grades");
+el.innerHTML="";
+for(let g=3;g<=12;g++){
+let matches=curriculum[g].filter(t=>t[0].toLowerCase().includes(q));
+if(("grade "+g).includes(q)||String(g)===q||matches.length){
+let d=document.createElement("div");
+d.className="card";
+d.innerHTML="<h3>Grade "+g+"</h3><p>"+(matches.length?matches.map(t=>t[0]).join(", "):"Explore this grade")+"</p>";
+d.onclick=()=>selectGrade(g);
+el.appendChild(d);
+}
+}
+if(!el.children.length)el.innerHTML="<p class='small'>No matching grades or topics found.</p>";
+});
+
+buildGrades();
 </script>
-
 </body>
 </html>
