@@ -2,367 +2,431 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Academy</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101321;color:#f4f5ff;font-family:Arial,sans-serif}
-header{padding:28px 7%;background:#191e32;border-bottom:1px solid #303650}
-h1{margin:0;color:#8b9cff;font-size:34px}
-header p{color:#aeb5d0;margin-bottom:0}
-main{max-width:1100px;margin:auto;padding:30px 22px}
-
-#search{
--webkit-appearance:none;
-appearance:none;
-opacity:1;
-background-color:#1c2238;
-color:white !important;
--webkit-text-fill-color:white !important;
-caret-color:white !important;
-width:100%;
-padding:16px;
-border:1px solid #424b70;
-border-radius:12px;
-font-size:16px;
-margin-bottom:22px;
-}
-#search::placeholder{color:#aeb5d0;opacity:1}
-
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;font-weight:bold;background:#7185ff;color:white}
-button:hover{filter:brightness(1.15)}
-.back{background:#343c5b;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-.card{background:#1c2238;border:1px solid #303957;border-radius:15px;padding:22px;cursor:pointer;transition:.2s}
-.card:hover{transform:translateY(-3px);border-color:#8293ff}
-.card h3{margin-top:0;color:#a9b5ff}
-.card p{color:#aeb5d0}
-.hidden{display:none!important}
-.panel{background:#1c2238;border:1px solid #303957;padding:25px;border-radius:16px;margin-top:18px}
-.big{font-size:28px;font-weight:bold;margin:24px 0}
-.answer{padding:13px;background:#101321;border:1px solid #495477;border-radius:9px;color:white;font-size:18px;width:100%;max-width:350px}
-.feedback{font-weight:bold;margin-top:15px;min-height:25px}
-.small{color:#aeb5d0}
-.topic{background:#252d49}
-footer{text-align:center;padding:30px;color:#777f9e}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;background:#101321;color:#f4f5ff;font-family:Arial,sans-serif}header{padding:25px 7%;background:#191e32;border-bottom:1px solid #303650}h1{margin:0;color:#8b9cff;font-size:34px}header p,.small,.muted{color:#aeb5d0}header p{margin-bottom:0}main{max-width:1150px;margin:auto;padding:28px 20px}#search{appearance:none;background:#1c2238;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff;width:100%;padding:16px;border:1px solid #424b70;border-radius:12px;font-size:16px;margin-bottom:22px}#search::placeholder{color:#aeb5d0;opacity:1}button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;background:#7185ff;color:white;margin:3px}button:hover{filter:brightness(1.14)}button.secondary{background:#414b70}.back{background:#343c5b;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}.card{background:#1c2238;border:1px solid #303957;border-radius:15px;padding:20px;cursor:pointer;transition:.18s}.card:hover{transform:translateY(-3px);border-color:#8293ff}.card h3{margin-top:0;color:#a9b5ff}.card p{color:#aeb5d0}.hidden{display:none!important}.panel{background:#1c2238;border:1px solid #303957;padding:22px;border-radius:16px;margin:18px 0}.big{font-size:27px;font-weight:bold;margin:22px 0}.answer{padding:13px;background:#101321;border:1px solid #495477;border-radius:9px;color:white;font-size:18px;width:100%;max-width:350px}.feedback{font-weight:bold;margin-top:14px;min-height:25px}.topic{background:#252d49}footer{text-align:center;padding:28px;color:#777f9e}.game-card{min-height:170px}.game-wrap{background:#080c17;border:1px solid #35405f;border-radius:14px;padding:12px;margin-top:14px}.game-wrap canvas{display:block;width:100%;max-width:900px;height:auto;margin:auto;background:#111827;border-radius:8px;touch-action:none}.hud{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#dbe2ff;margin:8px 0}.pill{background:#252d49;padding:7px 11px;border-radius:99px}.floating-back{position:fixed;z-index:20;top:12px;right:12px;box-shadow:0 5px 20px #0008;background:#6d7fff}.game-instructions{color:#c3cbe7;line-height:1.5}.tier{display:inline-block;background:#303b63;border-radius:8px;padding:7px 10px;margin:4px;color:#dce2ff}.control-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.control-row button{min-width:55px}@media(max-width:600px){header{padding:22px}main{padding:20px 13px}.big{font-size:22px}.floating-back{font-size:12px;padding:9px}}
+</style></head>
 <body>
-<header>
-<h1>🧠 Brain Academy</h1>
-<p>Learn. Practice. Improve.</p>
-</header>
-
+<header><h1>🧠 Brain Academy</h1><p>Learn. Practice. Improve.</p></header>
+<button id="floatingBack" class="floating-back hidden" onclick="goHome()">← Back to Brain Academy</button>
 <main>
-<input class="search" id="search" placeholder="Search grades and topics...">
-
-<div id="home">
-<h2>Choose your grade</h2>
-<p class="small">Select a grade to explore its math topics.</p>
-<div class="grid" id="grades"></div>
-<div class="panel">
-<h2>🎮 Games & Brain Breaks</h2>
-<p>Take a break and challenge your brain with some mini-games.</p>
-<button onclick="openGames()">Play Games</button>
-</div>
-</div>
-
-<div id="topicsPage" class="hidden">
-<button class="back" onclick="goHome()">← Back to grades</button>
-<h2 id="gradeTitle"></h2>
-<p class="small">Choose a topic to start practicing.</p>
-<div class="grid" id="topics"></div>
-</div>
-
-<div id="practicePage" class="hidden">
-<button class="back" onclick="openTopics()">← Back to topics</button>
-<h2 id="topicTitle"></h2>
-<div class="panel">
-<p class="small">Your score: <span id="score">0</span></p>
-<div class="big" id="question">Loading...</div>
-<input class="answer" id="answer" placeholder="Type your answer">
-<br><br>
-<button onclick="checkAnswer()">Check answer</button>
-<button onclick="newQuestion()" style="background:#414b70">New question</button>
-<div class="feedback" id="feedback"></div>
-</div>
-</div>
-
-<div id="gamesPage" class="hidden">
-<button class="back" onclick="goHome()">← Back home</button>
-<h2>🎮 Games & Brain Breaks</h2>
-<div class="grid">
-<div class="card">
-<h3>⚡ Number Sprint</h3>
-<p>Answer as many math questions as you can.</p>
-<button onclick="startGame()">Start game</button>
-</div>
-<div class="card">
-<h3>🧩 Number Challenge</h3>
-<p>Test your number skills with a quick challenge.</p>
-<button onclick="startChallenge()">Start challenge</button>
-</div>
-</div>
-<div class="panel hidden" id="gamePanel">
-<p class="small" id="gameScore">Score: 0</p>
-<div class="big" id="gameQuestion"></div>
-<input class="answer" id="gameAnswer" placeholder="Your answer">
-<br><br>
-<button onclick="checkGame()">Submit</button>
-<button onclick="nextGameQuestion()" style="background:#414b70">Skip</button>
-<div class="feedback" id="gameFeedback"></div>
-</div>
-</div>
-</main>
-<footer>Brain Academy · Keep your brain growing.</footer>
-
+<input id="search" placeholder="Search grades and topics..." autocomplete="off">
+<section id="home"><h2>Choose your grade</h2><p class="small">Select a grade to explore its math topics.</p><div class="grid" id="grades"></div><div class="panel"><h2>🎮 Games & Brain Breaks</h2><p>Take a break and challenge your brain.</p><button onclick="openGames()">Play Games</button><p class="small">Secret shortcut: type SECRET99 in the search bar to reveal the Games Zone.</p></div></section>
+<section id="topicsPage" class="hidden"><button class="back" onclick="goHome()">← Back to grades</button><h2 id="gradeTitle"></h2><p class="small">Choose a topic to start practicing.</p><div class="grid" id="topics"></div></section>
+<section id="practicePage" class="hidden"><button class="back" onclick="openTopics()">← Back to topics</button><h2 id="topicTitle"></h2><div class="panel"><p class="small">Your score: <span id="score">0</span></p><div class="big" id="question">Loading...</div><input class="answer" id="answer" placeholder="Type your answer"><br><br><button onclick="checkAnswer()">Check answer</button><button class="secondary" onclick="newQuestion()">New question</button><div class="feedback" id="feedback"></div></div></section>
+<section id="gamesPage" class="hidden"><button class="back" onclick="goHome()">← Back home</button><h2>🎮 Games & Brain Breaks</h2><p class="small">Pick a game. Your progress in math class stays separate.</p><div class="grid" id="gameCards"></div><div id="activeGame" class="panel hidden"><h2 id="activeTitle"></h2><div id="activeContent"></div></div></section>
+</main><footer>Brain Academy · Keep your brain growing.</footer>
 <script>
-const curriculum = {
-3:[
-["Multiplication","arithmetic"],["Division","arithmetic"],["Fractions","fractions"],
-["Area and Perimeter","geometry"],["Rounding","rounding"],["Time and Measurement","measurement"]
-],
-4:[
-["Multi-digit Multiplication","arithmetic"],["Long Division","arithmetic"],["Equivalent Fractions","fractions"],
-["Decimals","decimals"],["Angles","geometry"],["Factors and Multiples","arithmetic"]
-],
-5:[
-["Adding and Subtracting Fractions","fractions"],["Multiplying Fractions","fractions"],
-["Decimals","decimals"],["Volume","geometry"],["Coordinate Plane","coordinates"],["Order of Operations","expressions"]
-],
-6:[
-["Ratios","ratios"],["Rates","ratios"],["Fractions and Decimals","fractions"],
-["Negative Numbers","integers"],["Expressions","expressions"],["Area and Surface Area","geometry"],
-["Statistics","statistics"]
-],
-7:[
-["Proportional Relationships","ratios"],["Percentages","percent"],["Rational Numbers","integers"],
-["Expressions and Equations","equations"],["Inequalities","equations"],["Circles","geometry"],
-["Probability","probability"]
-],
-8:[
-["Linear Equations","equations"],["Functions","functions"],["Exponents","exponents"],
-["Scientific Notation","exponents"],["Pythagorean Theorem","geometry"],["Transformations","geometry"],
-["Systems of Equations","systems"]
-],
-9:[
-["Algebra","equations"],["Linear Functions","functions"],["Systems of Equations","systems"],
-["Polynomials","expressions"],["Quadratics","quadratics"],["Geometry","geometry"]
-],
-10:[
-["Quadratic Equations","quadratics"],["Exponential Functions","exponents"],
-["Polynomials","expressions"],["Similarity","geometry"],["Trigonometry","trig"],
-["Statistics","statistics"]
-],
-11:[
-["Advanced Algebra","equations"],["Rational Functions","functions"],["Logarithms","logs"],
-["Trigonometry","trig"],["Sequences and Series","sequences"],["Probability","probability"]
-],
-12:[
-["Precalculus","functions"],["Calculus: Limits","calculus"],["Derivatives","calculus"],
-["Integrals","calculus"],["Advanced Trigonometry","trig"],["Statistics","statistics"]
-]
-};
+const curriculum={
+3:[["Multiplication","arithmetic"],["Division","arithmetic"],["Fractions","fractions"],["Area and Perimeter","geometry"],["Rounding","rounding"],["Time and Measurement","measurement"]],
+4:[["Multi-digit Multiplication","arithmetic"],["Long Division","arithmetic"],["Equivalent Fractions","fractions"],["Decimals","decimals"],["Angles","geometry"],["Factors and Multiples","arithmetic"]],
+5:[["Adding and Subtracting Fractions","fractions"],["Multiplying Fractions","fractions"],["Decimals","decimals"],["Volume","geometry"],["Coordinate Plane","coordinates"],["Order of Operations","expressions"]],
+6:[["Ratios","ratios"],["Rates","ratios"],["Fractions and Decimals","fractions"],["Negative Numbers","integers"],["Expressions","expressions"],["Area and Surface Area","geometry"],["Statistics","statistics"]],
+7:[["Proportional Relationships","ratios"],["Percentages","percent"],["Rational Numbers","integers"],["Expressions and Equations","equations"],["Inequalities","equations"],["Circles","geometry"],["Probability","probability"]],
+8:[["Linear Equations","equations"],["Functions","functions"],["Exponents","exponents"],["Scientific Notation","exponents"],["Pythagorean Theorem","geometry"],["Transformations","geometry"],["Systems of Equations","systems"]],
+9:[["Algebra","equations"],["Linear Functions","functions"],["Systems of Equations","systems"],["Polynomials","expressions"],["Quadratics","quadratics"],["Geometry","geometry"]],
+10:[["Quadratic Equations","quadratics"],["Exponential Functions","exponents"],["Polynomials","expressions"],["Similarity","geometry"],["Trigonometry","trig"],["Statistics","statistics"]],
+11:[["Advanced Algebra","equations"],["Rational Functions","functions"],["Logarithms","logs"],["Trigonometry","trig"],["Sequences and Series","sequences"],["Probability","probability"]],
+12:[["Precalculus","functions"],["Calculus: Limits","calculus"],["Derivatives","calculus"],["Integrals","calculus"],["Advanced Trigonometry","trig"],["Statistics","statistics"]]};
 
-let currentGrade=3,currentTopic="",currentType="arithmetic";
-let score=0,correctAnswer=0,gameScore=0,gameMode="sprint",gameAnswer=0;
+let currentGrade=3,currentType="arithmetic",score=0,correctAnswer=0,activeCleanup=null;
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,choose=a=>a[rand(0,a.length-1)];
 
-const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
-const choose=a=>a[rand(0,a.length-1)];
-
-function show(id){
-["home","topicsPage","practicePage","gamesPage"].forEach(x=>
-document.getElementById(x).classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-}
-
-function goHome(){show("home");}
-function openTopics(){
-show("topicsPage");
-document.getElementById("gradeTitle").textContent="Grade "+currentGrade+" Topics";
-}
+function show(id){["home","topicsPage","practicePage","gamesPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+function goHome(){stopActiveGame();document.getElementById("floatingBack").classList.add("hidden");show("home");}
+function openTopics(){show("topicsPage");document.getElementById("gradeTitle").textContent="Grade "+currentGrade+" Topics";}
 
 function buildGrades(){
-const el=document.getElementById("grades");
-el.innerHTML="";
+const el=document.getElementById("grades");el.innerHTML="";
 for(let g=3;g<=12;g++){
-let d=document.createElement("div");
-d.className="card";
-d.innerHTML="<h3>Grade "+g+"</h3><p>Explore Grade "+g+" math topics.</p>";
-d.onclick=()=>selectGrade(g);
-el.appendChild(d);
-}
-}
+const d=document.createElement("div");d.className="card";
+d.innerHTML=`<h3>Grade ${g}</h3><p>Explore Grade ${g} math topics.</p>`;
+d.onclick=()=>selectGrade(g);el.appendChild(d);
+}}
 
 function selectGrade(g){
-currentGrade=g;
-openTopics();
-const el=document.getElementById("topics");
-el.innerHTML="";
+currentGrade=g;openTopics();const el=document.getElementById("topics");el.innerHTML="";
 curriculum[g].forEach(([name,type])=>{
-let d=document.createElement("div");
-d.className="card topic";
-d.innerHTML="<h3>"+name+"</h3><p>Practice "+name.toLowerCase()+".</p>";
-d.onclick=()=>selectTopic(name,type);
-el.appendChild(d);
-});
-}
+const d=document.createElement("div");d.className="card topic";
+d.innerHTML=`<h3>${name}</h3><p>Practice ${name.toLowerCase()}.</p>`;
+d.onclick=()=>selectTopic(name,type);el.appendChild(d);
+});}
 
 function selectTopic(name,type){
-currentTopic=name;
-currentType=type;
-score=0;
+currentType=type;score=0;
 document.getElementById("topicTitle").textContent=name;
 document.getElementById("score").textContent=score;
-show("practicePage");
-newQuestion();
+show("practicePage");newQuestion();
 }
 
 function makeQuestion(type){
 let a=rand(2,15),b=rand(2,12),c=rand(2,10);
 switch(type){
-case "arithmetic":
-return choose([
-[`${a} × ${b} = ?`,a*b],
-[`${a*b} ÷ ${b} = ?`,a],
-[`${a*3} + ${b*4} = ?`,a*3+b*4]
-]);
-case "fractions":
-return choose([
-[`What is 1/${b} + 1/${b}?`,2],
-[`What is ${a}/10 + ${b}/10?`,a+b],
-[`What is ${a}/10 × 2?`,a*2]
-]);
-case "decimals":
-return [`${a/10} + ${b/10} = ?`,(a+b)/10];
-case "ratios":
-return [`A recipe uses ${a} cups of flour for every ${b} cups of water. How many cups of flour for ${b*2} cups of water?`,a*2];
-case "percent":
-return [`What is 10% of ${a*10}?`,a];
-case "integers":
-return [`${a} - ${b*2} = ?`,a-b*2];
-case "expressions":
-return [`If x = ${a}, what is 2x + ${b}?`,2*a+b];
-case "equations":
-return [`Solve: x + ${a} = ${a+b}. What is x?`,b];
-case "geometry":
-return choose([
-[`A rectangle is ${a} units long and ${b} units wide. What is its area?`,a*b],
-[`A square has sides of ${a}. What is its perimeter?`,a*4]
-]);
-case "rounding":
-return [`Round ${a*100+b*7} to the nearest hundred.`,Math.round((a*100+b*7)/100)*100];
-case "measurement":
-return [`How many inches are in ${a} feet?`,a*12];
-case "coordinates":
-return [`What is the x-coordinate of the point (${a}, ${b})?`,a];
-case "statistics":
-return [`What is the mean of ${a}, ${b}, and ${c}?`,(a+b+c)/3];
-case "probability":
-return [`A bag has ${a} red balls and ${b} blue balls. How many balls are there in total?`,a+b];
-case "exponents":
-return [`What is ${a%5+2} squared?`,(a%5+2)**2];
-case "functions":
-return [`If f(x) = 2x + ${b}, what is f(${a})?`,2*a+b];
-case "systems":
-return [`If x + y = ${a+b} and x = ${a}, what is y?`,b];
-case "quadratics":
-return [`Solve x² = ${a*a}. Give the positive solution.`,a];
-case "trig":
-return [`In a right triangle, opposite = ${a} and hypotenuse = ${a*2}. What is sin(angle)?`,0.5];
-case "logs":
-return [`What is log₁₀(100)?`,2];
-case "sequences":
-return [`What comes next: ${a}, ${a+3}, ${a+6}, ${a+9}, ___?`,a+12];
-case "calculus":
-return [`If f(x) = x², what is its derivative at x = ${a}?`,2*a];
-default:
-return [`${a} + ${b} = ?`,a+b];
-}
-}
+case"arithmetic":return choose([[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a],[`${a*3} + ${b*4} = ?`,a*3+b*4]]);
+case"fractions":return choose([[`What is ${a}/10 + ${b}/10? (answer in tenths)`,a+b],[`What is ${a}/10 × 2? (answer in tenths)`,a*2],[`What is 1/${b} + 1/${b}? Give the numerator when written over ${b}.`,2]]);
+case"decimals":return [`${a/10} + ${b/10} = ?`,(a+b)/10];
+case"ratios":return [`A recipe uses ${a} cups of flour for every ${b} cups of water. How many cups of flour for ${b*2} cups of water?`,a*2];
+case"percent":return [`What is 10% of ${a*10}?`,a];
+case"integers":return [`${a} - ${b*2} = ?`,a-b*2];
+case"expressions":return [`If x = ${a}, what is 2x + ${b}?`,2*a+b];
+case"equations":return [`Solve: x + ${a} = ${a+b}. What is x?`,b];
+case"geometry":return choose([[`A rectangle is ${a} units long and ${b} units wide. What is its area?`,a*b],[`A square has sides of ${a}. What is its perimeter?`,a*4]]);
+case"rounding":return [`Round ${a*100+b*7} to the nearest hundred.`,Math.round((a*100+b*7)/100)*100];
+case"measurement":return [`How many inches are in ${a} feet?`,a*12];
+case"coordinates":return [`What is the x-coordinate of (${a}, ${b})?`,a];
+case"statistics":return [`What is the mean of ${a}, ${b}, and ${c}?`,(a+b+c)/3];
+case"probability":return [`A bag has ${a} red balls and ${b} blue balls. How many balls total?`,a+b];
+case"exponents":return [`What is ${a%5+2} squared?`,(a%5+2)**2];
+case"functions":return [`If f(x) = 2x + ${b}, what is f(${a})?`,2*a+b];
+case"systems":return [`If x + y = ${a+b} and x = ${a}, what is y?`,b];
+case"quadratics":return [`Solve x² = ${a*a}. Give the positive solution.`,a];
+case"trig":return [`In a right triangle, opposite = ${a} and hypotenuse = ${a*2}. What is sin(angle)?`,0.5];
+case"logs":return[`What is log₁₀(100)?`,2];
+case"sequences":return[`What comes next: ${a}, ${a+3}, ${a+6}, ${a+9}, ___?`,a+12];
+case"calculus":return[`If f(x) = x², what is its derivative at x = ${a}?`,2*a];
+default:return[`${a} + ${b} = ?`,a+b];
+}}
 
 function newQuestion(){
-let q=makeQuestion(currentType);
+const q=makeQuestion(currentType);
 document.getElementById("question").textContent=q[0];
-correctAnswer=q[1];
-document.getElementById("answer").value="";
+correctAnswer=q[1];document.getElementById("answer").value="";
 document.getElementById("feedback").textContent="";
 }
 
 function checkAnswer(){
-let val=document.getElementById("answer").value.trim();
-if(val===""){document.getElementById("feedback").textContent="Enter an answer first.";return;}
-if(Math.abs(Number(val)-Number(correctAnswer))<0.0001){
-score++;
-document.getElementById("feedback").textContent="✅ Correct! Great job.";
-}else{
-document.getElementById("feedback").textContent="❌ Not quite. Try another question!";
-}
+const v=document.getElementById("answer").value.trim();
+if(!v){document.getElementById("feedback").textContent="Enter an answer first.";return;}
+if(Math.abs(Number(v)-Number(correctAnswer))<.0001){
+score++;document.getElementById("feedback").textContent="✅ Correct! Great job.";
+}else document.getElementById("feedback").textContent="❌ Not quite. Try another question!";
 document.getElementById("score").textContent=score;
 }
 
-function openGames(){show("gamesPage");}
+const gameList=[
+["sprint","⚡ Number Sprint","Answer as many math questions as you can."],
+["challenge","🧩 Number Challenge","A quick mixed math challenge."],
+["platform","🏃 Platformer Parkour","Jump across platforms and collect stars."],
+["city","🌆 City Driver","Explore a large top-down city, drive around, race, and complete delivery missions."],
+["arcane","✨ Arcane Arena","Use fantasy spells to defeat magical shadow creatures in a cinematic, non-graphic battle."],
+["memory","🧠 Color Memory","Repeat the color sequence."],
+["stars","⭐ Star Catcher","Move your basket and catch falling stars."],
+["soccer","⚽ Soccer Shootout","Aim and score goals."],
+["hockey","🏒 Hockey Slapshot","Take shots at the target."],
+["skrillion","💎 Skrillion","Seven new daily prompts. How rare can your answers be?"],
+["bfcm","🛹 BFCM Skatepark","Collect B, F, C, M and reach the finish."]
+];
 
-function startGame(){
-gameMode="sprint";gameScore=0;startGameQuestion();
+function openGames(){
+stopActiveGame();document.getElementById("floatingBack").classList.remove("hidden");
+show("gamesPage");const el=document.getElementById("gameCards");el.innerHTML="";
+gameList.forEach(([id,title,desc])=>{
+const d=document.createElement("div");d.className="card game-card";
+d.innerHTML=`<h3>${title}</h3><p>${desc}</p><button>Play</button>`;
+d.querySelector("button").onclick=()=>launchGame(id);el.appendChild(d);
+});}
+
+function stopActiveGame(){
+if(activeCleanup){activeCleanup();activeCleanup=null;}
+const p=document.getElementById("activeGame");
+if(p){p.classList.add("hidden");p.innerHTML='<h2 id="activeTitle"></h2><div id="activeContent"></div>';}
 }
-function startChallenge(){
-gameMode="challenge";gameScore=0;startGameQuestion();
+
+function launchGame(id){
+stopActiveGame();const p=document.getElementById("activeGame");
+p.classList.remove("hidden");
+p.innerHTML='<button class="back" onclick="openGames()">← Back to games</button><h2 id="activeTitle"></h2><div id="activeContent"></div>';
+document.getElementById("activeTitle").textContent=gameList.find(x=>x[0]===id)[1];
+const root=document.getElementById("activeContent");
+if(id==="sprint"||id==="challenge")mathMiniGame(id,root);
+else if(id==="platform"||id==="bfcm")platformGame(root,id);
+else if(id==="city")cityGame(root);
+else if(id==="arcane")arcaneGame(root);
+else if(id==="memory")memoryGame(root);
+else if(id==="stars")starsGame(root);
+else if(id==="soccer"||id==="hockey")sportsGame(root,id);
+else if(id==="skrillion")skrillionGame(root);
+p.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function startGameQuestion(){
-document.getElementById("gamePanel").classList.remove("hidden");
-nextGameQuestion();
+
+function mathMiniGame(mode,root){
+let pts=0,answer=0;
+root.innerHTML=`<p class="small" id="miniScore">Score: 0</p><div class="big" id="miniQ"></div><input class="answer" id="miniA" placeholder="Your answer"><br><button id="miniCheck">Submit</button><button class="secondary" id="miniNext">Skip</button><p class="feedback" id="miniF"></p>`;
+function next(){
+const a=rand(2,20),b=rand(2,15);
+const q=mode==="sprint"?choose([[`${a} + ${b} = ?`,a+b],[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a]]):choose([[`What is 5 more than ${a*3}?`,a*3+5],[`What is ${a} × ${b}?`,a*b],[`What is half of ${a*2}?`,a]]);
+root.querySelector("#miniQ").textContent=q[0];answer=q[1];
+root.querySelector("#miniA").value="";root.querySelector("#miniF").textContent="";
 }
-function nextGameQuestion(){
-let a=rand(2,20),b=rand(2,15);
-if(gameMode==="sprint"){
-let q=choose([[`${a} + ${b} = ?`,a+b],[`${a} × ${b} = ?`,a*b],[`${a*b} ÷ ${b} = ?`,a]]);
-document.getElementById("gameQuestion").textContent=q[0];
-gameAnswer=q[1];
-}else{
-let q=choose([[`What number is 5 more than ${a*3}?`,a*3+5],
-[`What is ${a} × ${b}?`,a*b],
-[`What is half of ${a*2}?`,a]]);
-document.getElementById("gameQuestion").textContent=q[0];
-gameAnswer=q[1];
+root.querySelector("#miniCheck").onclick=()=>{
+if(Number(root.querySelector("#miniA").value)===answer){pts++;root.querySelector("#miniF").textContent="✅ Correct!";}
+else root.querySelector("#miniF").textContent="Not quite — answer: "+answer;
+root.querySelector("#miniScore").textContent="Score: "+pts;
+};
+root.querySelector("#miniNext").onclick=next;next();
 }
-document.getElementById("gameAnswer").value="";
-document.getElementById("gameFeedback").textContent="";
-document.getElementById("gameScore").textContent="Score: "+gameScore;
+
+function addCanvas(root,w=800,h=440){
+root.innerHTML=`<div class="game-wrap"><div class="hud" id="hud"></div><canvas width="${w}" height="${h}" id="gameCanvas"></canvas><div class="control-row"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button data-key="Space">ACTION</button></div></div><p class="game-instructions" id="gameHelp">Use arrow keys or WASD. On touch screens, use the buttons.</p>`;
+const c=root.querySelector("canvas"),ctx=c.getContext("2d");
+return{c,ctx,hud:root.querySelector("#hud"),help:root.querySelector("#gameHelp"),wrap:root.querySelector(".game-wrap")};
 }
-function checkGame(){
-let v=document.getElementById("gameAnswer").value.trim();
-if(v==="")return;
-if(Math.abs(Number(v)-Number(gameAnswer))<0.0001){
-gameScore++;
-document.getElementById("gameFeedback").textContent="✅ Correct!";
-}else{
-document.getElementById("gameFeedback").textContent="❌ The answer was "+gameAnswer+".";
+
+function platformGame(root,mode){
+const {c,ctx,hud,help,wrap}=addCanvas(root,800,400);
+let keys={},x=45,y=300,vy=0,stars=0,collected=new Set(),frame=0,alive=true,ground=330;
+let obstacles=mode==="bfcm"?[430,600,760]:[300,470,650];
+let letters=mode==="bfcm"?["B","F","C","M"]:[];
+hud.innerHTML=`<span class="pill" id="count">${mode==="bfcm"?"Letters":"Stars"}: 0</span><span class="pill">Reach the finish!</span>`;
+help.textContent="Move with ← → or A/D. Press SPACE or ↑ to jump. Avoid obstacles and collect the items.";
+function down(e){keys[e.code]=true;if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();}
+function up(e){keys[e.code]=false;}
+window.addEventListener("keydown",down);window.addEventListener("keyup",up);
+wrap.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys[k]=true;};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
+function draw(){
+if(!alive)return;frame++;ctx.clearRect(0,0,800,400);
+ctx.fillStyle="#18243a";ctx.fillRect(0,0,800,400);
+ctx.fillStyle="#334765";ctx.fillRect(0,ground,800,70);
+ctx.fillStyle="#8b9cff";ctx.fillRect(x,y,30,30);
+if(keys.ArrowLeft||keys.KeyA)x-=4;
+if(keys.ArrowRight||keys.KeyD)x+=4;
+if((keys.Space||keys.ArrowUp||keys.KeyW)&&y>=ground-30)vy=-11;
+vy+=.48;y+=vy;if(y>ground-30){y=ground-30;vy=0;}
+x=Math.max(0,Math.min(770,x));
+ctx.fillStyle="#e18c54";
+obstacles.forEach(o=>{
+ctx.fillRect(o,ground-30,24,30);
+if(x+27>o&&x<o+24&&y+26>ground-30){x=35;stars=Math.max(0,stars-1);}
+});
+ctx.fillStyle="#ffe27a";
+for(let i=0;i<(mode==="bfcm"?4:7);i++){
+let sx=150+i*90,sy=ground-65-(i%2)*25;
+if(collected.has(i))continue;
+ctx.beginPath();ctx.arc(sx,sy,9,0,Math.PI*2);ctx.fill();
+if(Math.abs(x-sx)<22&&Math.abs(y-sy)<22){
+collected.add(i);stars++;
+ctx.fillStyle="#75e0a5";
+ctx.fillText(mode==="bfcm"?letters[i]:"★",sx-4,sy+4);
+ctx.fillStyle="#ffe27a";
+}}
+ctx.fillStyle="#75e0a5";ctx.fillRect(760,ground-70,12,70);
+if(x>735){
+alive=false;ctx.fillStyle="white";ctx.font="30px Arial";
+ctx.fillText("FINISH!",330,170);ctx.font="18px Arial";ctx.fillText("Nice run!",360,205);return;
 }
-document.getElementById("gameScore").textContent="Score: "+gameScore;
+hud.querySelector("#count").textContent=(mode==="bfcm"?"Letters":"Stars")+": "+stars;
+raf=requestAnimationFrame(draw);
 }
+let raf=requestAnimationFrame(draw);
+activeCleanup=()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);};
+}
+
+function cityGame(root){
+const {c,ctx,hud,help,wrap}=addCanvas(root,900,560);
+let keys={},px=450,py=280,angle=0,speed=0,score=0,particles=[],last=0,alive=true;
+const blocks=[];
+for(let y=45;y<540;y+=130)for(let x=40;x<880;x+=175)
+blocks.push({x:x+rand(-10,10),y:y+rand(-10,10),w:95+rand(0,35),h:65+rand(0,30),col:choose(["#34445c","#3b4058","#344e52","#4a4558"])});
+let pickups=[{x:130,y:120},{x:760,y:120},{x:140,y:450},{x:760,y:455},{x:450,y:80}];
+hud.innerHTML='<span class="pill" id="speed">Speed: 0</span><span class="pill" id="mission">Delivery: 0/5</span><span class="pill">WASD / arrows to drive · SPACE boost</span>';
+help.textContent="Explore the city, collect the five glowing delivery markers, and avoid buildings. This is a driving/exploration game.";
+function keydown(e){keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();}
+function keyup(e){keys[e.code]=false;}
+window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);
+wrap.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys[k]=true;};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
+function draw(t){
+if(!alive)return;
+const dt=Math.min((t-last)/16||1,2);last=t;
+if(keys.ArrowUp||keys.KeyW)speed=Math.min(5.5,speed+.12*dt);
+else if(keys.ArrowDown||keys.KeyS)speed=Math.max(-2.3,speed-.13*dt);
+else speed*=.985;
+if(keys.Space&&Math.abs(speed)>.5)speed=Math.min(7.2,speed+.12*dt);
+if(keys.ArrowLeft||keys.KeyA)angle-=.045*(Math.abs(speed)/3+.25)*dt;
+if(keys.ArrowRight||keys.KeyD)angle+=.045*(Math.abs(speed)/3+.25)*dt;
+let nx=px+Math.cos(angle)*speed*dt,ny=py+Math.sin(angle)*speed*dt;
+const hit=blocks.some(b=>nx>b.x-13&&nx<b.x+b.w+13&&ny>b.y-13&&ny<b.y+b.h+13);
+if(!hit){px=nx;py=ny;}else{speed*=-.25;for(let i=0;i<12;i++)particles.push({x:px,y:py,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,life:22});}
+px=(px+900)%900;py=(py+560)%560;
+pickups.forEach((p,i)=>{if(p&&Math.hypot(px-p.x,py-p.y)<24){pickups[i]=null;score++;for(let j=0;j<24;j++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:35});}});
+ctx.fillStyle="#172b2b";ctx.fillRect(0,0,900,560);
+ctx.strokeStyle="#34414a";ctx.lineWidth=65;
+for(let y=100;y<560;y+=130){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke();}
+for(let x=100;x<900;x+=175){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,560);ctx.stroke();}
+ctx.setLineDash([18,18]);ctx.strokeStyle="#c5b986";ctx.lineWidth=2;
+for(let y=100;y<560;y+=130){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke();}
+for(let x=100;x<900;x+=175){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,560);ctx.stroke();}
+ctx.setLineDash([]);
+blocks.forEach(b=>{
+ctx.fillStyle="#101820";ctx.fillRect(b.x+5,b.y+7,b.w,b.h);
+ctx.fillStyle=b.col;ctx.fillRect(b.x,b.y,b.w,b.h);
+for(let wx=b.x+12;wx<b.x+b.w-8;wx+=22)for(let wy=b.y+12;wy<b.y+b.h-8;wy+=20){ctx.fillStyle="#8c9cb0";ctx.fillRect(wx,wy,8,7);}
+});
+pickups.forEach(p=>{if(!p)return;ctx.fillStyle="#f7d86b";ctx.beginPath();ctx.arc(p.x,p.y,12+Math.sin(t/180)*3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();});
+particles=particles.filter(p=>p.life-->0);
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.globalAlpha=p.life/35;ctx.fillStyle="#ffc66d";ctx.fillRect(p.x,p.y,4,4);});
+ctx.globalAlpha=1;ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+ctx.fillStyle="#10131d";ctx.fillRect(-17,-11,38,24);
+ctx.fillStyle="#62b7ff";ctx.fillRect(-12,-9,25,18);
+ctx.fillStyle="#dcecff";ctx.fillRect(4,-7,7,14);ctx.restore();
+hud.querySelector("#speed").textContent="Speed: "+Math.round(Math.abs(speed)*18);
+hud.querySelector("#mission").textContent="Delivery: "+score+"/5";
+if(score===5){ctx.fillStyle="#fff";ctx.font="bold 28px Arial";ctx.fillText("DELIVERY COMPLETE!",315,280);}
+raf=requestAnimationFrame(draw);
+}
+let raf=requestAnimationFrame(draw);
+activeCleanup=()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);};
+}
+
+function arcaneGame(root){
+const {c,ctx,hud,help,wrap}=addCanvas(root,800,460);
+let keys={},player={x:400,y:365},foes=[],bolts=[],effects=[],score=0,alive=true,spawn=0,last=0;
+hud.innerHTML='<span class="pill" id="arcScore">Shadow creatures defeated: 0</span><span class="pill">Fantasy magic battle</span>';
+help.textContent="Move with WASD or arrow keys. Aim with your mouse and click, or press SPACE to cast a magic bolt. Defeat the fantasy shadow creatures. Effects are cinematic and non-graphic.";
+function kd(e){keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();}
+function ku(e){keys[e.code]=false;}
+function cast(tx,ty){const a=Math.atan2(ty-player.y,tx-player.x);bolts.push({x:player.x,y:player.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,life:70});}
+function click(e){const r=c.getBoundingClientRect();cast((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);}
+window.addEventListener("keydown",kd);window.addEventListener("keyup",ku);c.addEventListener("pointerdown",click);
+wrap.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys[k]=true;};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
+function burst(x,y){
+effects.push({x,y,r:5,alpha:1,smoke:0});
+for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*5;effects.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2+Math.random()*4,alpha:1,particle:true});}
+}
+let spaceLatch=false;
+function draw(t){
+if(!alive)return;
+const dt=Math.min((t-last)/16||1,2);last=t;spawn+=dt;
+if(spawn>95&&foes.length<7){spawn=0;foes.push({x:rand(30,770),y:rand(30,210),r:17,hp:1+Math.floor(score/8),phase:Math.random()*6});}
+if(keys.ArrowLeft||keys.KeyA)player.x-=4*dt;
+if(keys.ArrowRight||keys.KeyD)player.x+=4*dt;
+if(keys.ArrowUp||keys.KeyW)player.y-=4*dt;
+if(keys.ArrowDown||keys.KeyS)player.y+=4*dt;
+player.x=Math.max(20,Math.min(780,player.x));player.y=Math.max(20,Math.min(440,player.y));
+if(keys.Space&&!spaceLatch){cast(player.x,20);spaceLatch=true;}
+if(!keys.Space)spaceLatch=false;
+ctx.fillStyle="#090d1b";ctx.fillRect(0,0,800,460);
+for(let i=0;i<50;i++){ctx.fillStyle="#263354";ctx.fillRect((i*137)%800,(i*71)%460,2,2);}
+foes.forEach(f=>{
+f.phase+=.04*dt;f.y+=Math.sin(f.phase)*.35;
+ctx.fillStyle="#4a3976";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#a99bff";ctx.beginPath();ctx.arc(f.x-6,f.y-3,3,0,Math.PI*2);ctx.arc(f.x+6,f.y-3,3,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#9b77ef";ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,Math.PI*2);ctx.stroke();
+});
+bolts=bolts.filter(b=>b.life-->0&&b.x>-10&&b.x<810&&b.y>-10&&b.y<470);
+bolts.forEach(b=>{
+b.x+=b.vx*dt;b.y+=b.vy*dt;
+ctx.shadowBlur=18;ctx.shadowColor="#9f83ff";ctx.fillStyle="#d9caff";
+ctx.beginPath();ctx.arc(b.x,b.y,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+foes.forEach((f,i)=>{if(Math.hypot(b.x-f.x,b.y-f.y)<f.r+8){f.hp--;b.life=0;if(f.hp<=0){burst(f.x,f.y);foes.splice(i,1);score++;hud.querySelector("#arcScore").textContent="Shadow creatures defeated: "+score;}}});
+});
+effects=effects.filter(e=>e.alpha>.03);
+effects.forEach(e=>{
+if(e.particle){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=.97;e.vy*=.97;e.alpha-=.025*dt;ctx.globalAlpha=Math.max(0,e.alpha);ctx.fillStyle=choose(["#f7d58a","#ff9d68","#b69cff","#fff0c2"]);ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();}
+else{e.r+=5*dt;e.alpha-=.055*dt;ctx.globalAlpha=Math.max(0,e.alpha);ctx.strokeStyle="#ffbd79";ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=Math.max(0,e.alpha*.35);ctx.fillStyle="#a6a0b8";ctx.beginPath();ctx.arc(e.x,e.y,e.r*.65,0,Math.PI*2);ctx.fill();}
+});
+ctx.globalAlpha=1;ctx.fillStyle="#66c8ff";ctx.beginPath();ctx.arc(player.x,player.y,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#e6f7ff";ctx.beginPath();ctx.arc(player.x+4,player.y-4,5,0,Math.PI*2);ctx.fill();
+raf=requestAnimationFrame(draw);
+}
+let raf=requestAnimationFrame(draw);
+activeCleanup=()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);c.removeEventListener("pointerdown",click);};
+}
+
+function memoryGame(root){
+root.innerHTML='<p>Watch the sequence, then repeat it by clicking the colors.</p><h3 id="memStatus">Ready?</h3><div class="control-row" id="colors"><button style="background:#e85c69" data-c="0">RED</button><button style="background:#4fbe83" data-c="1">GREEN</button><button style="background:#4e8be8" data-c="2">BLUE</button><button style="background:#e9bd4c" data-c="3">YELLOW</button></div><button id="memStart">Start / next round</button><p id="memScore">Level: 0</p>';
+let seq=[],pos=0,level=0,locked=true,timers=[];const status=root.querySelector("#memStatus");
+function flash(n){const b=root.querySelector(`[data-c="${n}"]`);b.style.filter="brightness(1.8)";timers.push(setTimeout(()=>b.style.filter="",330));}
+function play(){locked=true;pos=0;status.textContent="Watch...";seq.forEach((n,i)=>timers.push(setTimeout(()=>flash(n),550+i*650)));timers.push(setTimeout(()=>{locked=false;status.textContent="Your turn!";},550+seq.length*650));}
+root.querySelector("#memStart").onclick=()=>{seq.push(rand(0,3));level=seq.length;root.querySelector("#memScore").textContent="Level: "+level;play();};
+root.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(locked)return;const n=Number(b.dataset.c);flash(n);if(n!==seq[pos]){status.textContent="Game over — reached level "+Math.max(0,level-1)+". Press start to try again.";seq=[];locked=true;return;}pos++;if(pos===seq.length){status.textContent="Correct! Add another color.";locked=true;}});
+activeCleanup=()=>timers.forEach(clearTimeout);
+}
+
+function starsGame(root){
+const {c,ctx,hud,wrap}=addCanvas(root,700,420);
+let x=350,stars=[],score=0,keys={},alive=true;
+hud.innerHTML='<span class="pill" id="stScore">Stars: 0</span><span class="pill">Catch the falling stars</span>';
+function kd(e){keys[e.code]=true;}function ku(e){keys[e.code]=false;}
+window.addEventListener("keydown",kd);window.addEventListener("keyup",ku);
+let timer=setInterval(()=>stars.push({x:rand(20,680),y:-10,v:2+Math.random()*2}),650);
+function draw(){
+if(!alive)return;
+ctx.fillStyle="#101b30";ctx.fillRect(0,0,700,420);
+if(keys.ArrowLeft||keys.KeyA)x-=6;if(keys.ArrowRight||keys.KeyD)x+=6;
+x=Math.max(25,Math.min(675,x));ctx.fillStyle="#76a8ff";ctx.fillRect(x-35,375,70,18);
+stars.forEach(s=>{s.y+=s.v;ctx.fillStyle="#ffe27a";ctx.font="22px Arial";ctx.fillText("★",s.x,s.y);if(s.y>365&&s.y<400&&Math.abs(s.x-x)<40){s.caught=true;score++;}});
+stars=stars.filter(s=>!s.caught&&s.y<430);
+hud.querySelector("#stScore").textContent="Stars: "+score;raf=requestAnimationFrame(draw);
+}
+let raf=requestAnimationFrame(draw);
+activeCleanup=()=>{alive=false;clearInterval(timer);cancelAnimationFrame(raf);window.removeEventListener("keydown",kd);window.removeEventListener("keyup",ku);};
+}
+
+function sportsGame(root,kind){
+const {c,ctx,hud}=addCanvas(root,700,420);
+let aim=0,power=50,shots=0,goals=0;
+hud.innerHTML='<span class="pill" id="sportsScore">Goals: 0 / Shots: 0</span>';
+root.insertAdjacentHTML("beforeend",'<p>← → to aim · ↑ ↓ to change power · SPACE to shoot</p><button id="shoot">Shoot</button>');
+function draw(){
+ctx.fillStyle=kind==="soccer"?"#23633e":"#b9d9ef";ctx.fillRect(0,0,700,420);
+ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(180,70,340,280);ctx.strokeRect(270,70,160,70);
+ctx.fillStyle="#fff";ctx.fillRect(290+aim,82,120,12);
+ctx.fillStyle=kind==="soccer"?"#fff":"#20232b";ctx.beginPath();ctx.arc(350+aim,330,10,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#e4e9f7";ctx.font="16px Arial";ctx.fillText("Power: "+power,20,25);ctx.fillText("Aim",20,48);
+}
+function shoot(){shots++;const success=Math.random()<Math.max(.12,.72-Math.abs(aim)/450-Math.abs(power-60)/200);if(success)goals++;hud.querySelector("#sportsScore").textContent="Goals: "+goals+" / Shots: "+shots;draw();ctx.fillStyle="#fff";ctx.font="bold 28px Arial";ctx.fillText(success?"SCORE!":"SAVE!",300,210);}
+function kd(e){if(e.code==="ArrowLeft")aim=Math.max(-130,aim-15);if(e.code==="ArrowRight")aim=Math.min(130,aim+15);if(e.code==="ArrowUp")power=Math.min(100,power+5);if(e.code==="ArrowDown")power=Math.max(10,power-5);if(e.code==="Space")shoot();draw();}
+window.addEventListener("keydown",kd);root.querySelector("#shoot").onclick=shoot;draw();
+activeCleanup=()=>window.removeEventListener("keydown",kd);
+}
+
+function skrillionGame(root){
+const prompts=["Name something you find in a school.","Name an animal that lives in water.","Name a food people eat for breakfast.","Name something found in outer space.","Name a famous sport.","Name something that is cold.","Name a musical instrument.","Name a type of weather.","Name something you take on vacation.","Name a video game genre.","Name a planet.","Name something that flies.","Name a type of dessert.","Name something in a library.","Name a thing with wheels.","Name a board game.","Name a thing you plug in.","Name a wild animal.","Name a color.","Name something at the beach.","Name a school subject.","Name a type of tree.","Name something made of glass.","Name a job.","Name a country.","Name a thing in a kitchen.","Name a movie genre.","Name a type of shoe."];
+const day=Math.floor(Date.now()/86400000),start=(day*7)%prompts.length,questions=Array.from({length:7},(_,i)=>prompts[(start+i)%prompts.length]);
+let index=0,answers=[],timer=null,remaining=25;
+root.innerHTML='<p class="game-instructions">Seven daily questions · 25 seconds each · Type an answer that is unusual but still fits.</p><div class="hud"><span class="pill" id="skrRound">Question 1/7</span><span class="pill" id="skrTime">25 sec</span></div><div class="big" id="skrQ"></div><input class="answer" id="skrA" placeholder="Your answer"><br><button id="skrSubmit">Lock answer</button><p class="feedback" id="skrFeedback"></p><div id="skrTiers"><span class="tier">Bankton</span><span class="tier">Too Whatever</span><span class="tier">Cooler</span><span class="tier">Flare</span><span class="tier">Deep Nut</span><span class="tier">One in a Skrillion</span></div>';
+function showQ(){
+if(index>=7){finish();return;}
+remaining=25;root.querySelector("#skrQ").textContent=questions[index];
+root.querySelector("#skrRound").textContent=`Question ${index+1}/7`;
+root.querySelector("#skrTime").textContent="25 sec";
+root.querySelector("#skrA").value="";root.querySelector("#skrFeedback").textContent="";
+clearInterval(timer);
+timer=setInterval(()=>{remaining--;root.querySelector("#skrTime").textContent=remaining+" sec";if(remaining<=0)lock();},1000);
+}
+function lock(){
+if(index>=7)return;clearInterval(timer);
+const val=root.querySelector("#skrA").value.trim();answers.push(val||"(blank)");index++;
+if(index<7){root.querySelector("#skrFeedback").textContent="Locked in! Next question...";setTimeout(showQ,650);}else finish();
+}
+function finish(){
+clearInterval(timer);
+const filled=answers.filter(x=>x!=="(blank)").length;
+const tier=filled>=7?"One in a Skrillion":filled>=6?"Deep Nut":filled>=5?"Flare":filled>=4?"Cooler":filled>=3?"Too Whatever":"Bankton";
+root.innerHTML=`<h2>Daily Skrillion complete!</h2><p>You answered ${filled}/7 questions.</p><h2 class="big">Tier: ${tier}</h2><p>Your answers:</p><ol>${answers.map(a=>`<li>${escapeHTML(a)}</li>`).join("")}</ol><button id="skrAgain">See today's questions again</button>`;
+root.querySelector("#skrAgain").onclick=()=>skrillionGame(root);
+}
+root.querySelector("#skrSubmit").onclick=lock;showQ();
+activeCleanup=()=>clearInterval(timer);
+}
+
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 document.getElementById("search").addEventListener("input",function(){
-let q=this.value.toLowerCase().trim();
+const q=this.value.trim().toLowerCase();
+if(q==="secret99"){openGames();return;}
 if(!q){buildGrades();return;}
-show("home");
-const el=document.getElementById("grades");
-el.innerHTML="";
+show("home");const el=document.getElementById("grades");el.innerHTML="";
 for(let g=3;g<=12;g++){
-let matches=curriculum[g].filter(t=>t[0].toLowerCase().includes(q));
+const matches=curriculum[g].filter(t=>t[0].toLowerCase().includes(q));
 if(("grade "+g).includes(q)||String(g)===q||matches.length){
-let d=document.createElement("div");
-d.className="card";
-d.innerHTML="<h3>Grade "+g+"</h3><p>"+(matches.length?matches.map(t=>t[0]).join(", "):"Explore this grade")+"</p>";
-d.onclick=()=>selectGrade(g);
-el.appendChild(d);
-}
-}
-if(!el.children.length)el.innerHTML="<p class='small'>No matching grades or topics found.</p>";
+const d=document.createElement("div");d.className="card";
+d.innerHTML=`<h3>Grade ${g}</h3><p>${matches.length?matches.map(t=>t[0]).join(", "):"Explore this grade"}</p>`;
+d.onclick=()=>selectGrade(g);el.appendChild(d);
+}}
+if(!el.children.length)el.innerHTML="<p class=\"small\">No matching grades or topics found.</p>";
 });
-
 buildGrades();
 </script>
-</body>
-</html>
+</body></html>
